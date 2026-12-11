@@ -7,23 +7,23 @@
   aria-labelledby="gate-title"
   aria-describedby="gate-help"
 >
-  <div class="gate-frame">
-    <div class="gate-scene" id="gate-scene">
-      <img class="gate-art" src="{% static 'catalog/ustaaka-gate.png' %}" alt="">
-      <button
-        id="gate-door"
-        class="gate-wicket"
-        type="button"
-        aria-label="O'ng tomondagi kichik eshikni ochib, UstaAka katalogiga kiring"
-      ></button>
-    </div>
-  </div>
+  <video
+    id="gate-video"
+    class="gate-video"
+    muted
+    playsinline
+    preload="auto"
+    poster="{% static 'catalog/gate-entrance-poster.jpg' %}"
+    aria-hidden="true"
+  >
+    <source src="{% static 'catalog/gate-entrance.mp4' %}" type="video/mp4">
+  </video>
   <div class="gate-copy">
     <p class="gate-brand">UstaAka</p>
     <h2 id="gate-title">Ustaxonaga marhamat</h2>
-    <p id="gate-help">Kirish uchun naqshli darvozaning o'ng qanotidagi kichik eshikni oching.</p>
-    <a href="#home-content" id="gate-skip" class="gate-skip">Kirish animatsiyasini o'tkazib yuborish</a>
+    <p id="gate-help">Darvoza ochilib, asosiy sahifaga olib kiradi.</p>
   </div>
+  <a href="#home-content" id="gate-skip" class="gate-skip">Animatsiyani o'tkazib yuborish</a>
 </section>
 <style>
   .gate {
@@ -33,106 +33,95 @@
     overflow: hidden;
     isolation: isolate;
     color: #f4f1ea;
-    background: linear-gradient(rgba(12, 15, 17, .54), rgba(12, 15, 17, .57));
-    backdrop-filter: blur(6px) saturate(.78);
+    background: rgba(12, 15, 17, .2);
+    backdrop-filter: blur(3px) saturate(.9);
     opacity: 1;
-    transition: opacity .34s ease;
+    transition: opacity .42s ease;
   }
-  .gate-frame {
+  .gate-video {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    width: min(111vw, 104.3vh, 950px);
-    height: min(94vh, 850px);
-    height: min(94dvh, 850px);
-    transform: translate(-50%, -50%);
-  }
-  .gate-scene {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    height: 100%;
-    perspective: 1100px;
-    filter: drop-shadow(0 22px 32px rgba(0, 0, 0, .45));
-    transform-origin: var(--gate-origin-x, 65%) var(--gate-origin-y, 66%);
-    transition: transform 1.42s cubic-bezier(.38, 0, .24, 1), filter 1.42s ease;
-  }
-  .gate-art {
+    inset: 0;
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
+    object-position: center;
+    opacity: .94;
+    transform: scale(1);
+    transform-origin: 62% 58%;
+    filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .22));
+    transition: transform .82s cubic-bezier(.36, 0, .24, 1), opacity .72s ease, filter .72s ease;
     user-select: none;
     -webkit-user-drag: none;
   }
-  .gate-wicket {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: url("{% static 'catalog/ustaaka-wicket.png' %}") center / 100% 100% no-repeat;
-    clip-path: polygon(52.2% 38.8%, 73.2% 38.8%, 73.2% 94.7%, 52.2% 94.7%);
-    transform-origin: 72.8% 66.5%;
-    transform-style: preserve-3d;
-    backface-visibility: hidden;
-    transition: transform 1.05s cubic-bezier(.4, 0, .2, 1), filter .2s ease;
-    cursor: pointer;
-  }
-  .gate-wicket:hover,
-  .gate-wicket:focus-visible {
-    filter: drop-shadow(0 0 4px rgba(255, 219, 162, .95)) drop-shadow(0 0 12px rgba(224, 142, 73, .9));
-  }
-  .gate-wicket:focus-visible { outline: none; }
   .gate-copy {
     position: absolute;
-    z-index: 2;
-    top: max(24px, env(safe-area-inset-top));
-    left: max(24px, env(safe-area-inset-left));
-    width: clamp(250px, 24vw, 350px);
-    padding: 16px 18px;
+    z-index: 1;
+    top: max(20px, env(safe-area-inset-top));
+    left: max(20px, env(safe-area-inset-left));
+    width: clamp(245px, 24vw, 330px);
+    padding: 13px 16px 14px;
     border: 1px solid rgba(255, 255, 255, .16);
-    border-radius: 16px;
-    background: rgba(18, 20, 21, .62);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, .2);
+    border-radius: 14px;
+    background: rgba(18, 20, 21, .74);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .22);
     text-align: left;
-    backdrop-filter: blur(10px);
-    transition: opacity .24s ease, transform .24s ease;
+    backdrop-filter: blur(8px);
+    transition: opacity .22s ease, transform .22s ease;
   }
   .gate-brand {
     margin: 0 0 2px;
     color: #f08a4b;
-    font-size: .83rem;
+    font-size: .76rem;
     font-weight: 800;
     letter-spacing: .16em;
     text-transform: uppercase;
   }
-  .gate-copy h2 { margin: 0; font-size: clamp(1.15rem, 2.5vw, 1.45rem); }
-  .gate-copy #gate-help { margin: 4px 0 7px; font-size: .86rem; color: #e3ded5; }
-  .gate-skip { color: #f2c39c; font-size: .82rem; }
-  .gate-skip:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 2px; }
-  .gate.opening .gate-wicket { transform: rotateY(78deg); filter: drop-shadow(4px 0 6px rgba(0, 0, 0, .85)); }
-  .gate.opening .gate-copy { opacity: 0; transform: translateY(-8px); pointer-events: none; }
-  .gate.entering .gate-scene { transform: scale(6.2); filter: drop-shadow(0 0 0 transparent) blur(.45px); }
+  .gate-copy h2 { margin: 0; font-size: clamp(1.1rem, 2.2vw, 1.4rem); }
+  .gate-copy #gate-help { margin: 3px 0 0; font-size: .82rem; color: #e3ded5; }
+  .gate-skip {
+    position: absolute;
+    z-index: 2;
+    top: max(20px, env(safe-area-inset-top));
+    right: max(20px, env(safe-area-inset-right));
+    padding: 9px 13px;
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 999px;
+    background: rgba(18, 20, 21, .76);
+    color: #f2c39c;
+    font-size: .8rem;
+    text-decoration: none;
+    backdrop-filter: blur(8px);
+    transition: opacity .22s ease;
+  }
+  .gate-skip:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .gate.opening .gate-video { opacity: .48; }
+  .gate.opening .gate-copy { opacity: 0; transform: translateY(-8px); }
+  .gate.entering .gate-video { transform: scale(2.75); opacity: 0; filter: blur(1.5px); }
+  .gate.entering .gate-skip { opacity: .72; }
   .gate.leaving { opacity: 0; pointer-events: none; }
   .gate-lock { overflow: hidden; }
   .gate-off .gate { display: none; }
   @media (max-width: 600px) {
-    .gate-frame {
-      left: 46%;
-      width: min(216vw, 104.3vh, 950px);
-      width: min(216vw, 104.3dvh, 950px);
-      height: min(90vh, 850px);
-      height: min(90dvh, 850px);
+    .gate-video { object-position: 64% center; transform-origin: 50% 50%; }
+    .gate-copy {
+      top: max(10px, env(safe-area-inset-top));
+      left: max(10px, env(safe-area-inset-left));
+      width: min(54vw, 220px);
+      padding: 10px 12px;
     }
-    .gate-copy { top: max(10px, env(safe-area-inset-top)); left: 50%; width: min(94vw, 440px); padding: 11px 14px 12px; text-align: center; transform: translateX(-50%); }
-    .gate-copy #gate-help { font-size: .82rem; }
-    .gate.opening .gate-copy { transform: translate(-50%, -8px); }
+    .gate-copy h2 { font-size: 1rem; }
+    .gate-copy #gate-help { font-size: .74rem; }
+    .gate-skip {
+      top: auto;
+      right: max(10px, env(safe-area-inset-right));
+      bottom: max(12px, env(safe-area-inset-bottom));
+      padding: 8px 11px;
+      font-size: .74rem;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
-    .gate, .gate-scene, .gate-wicket, .gate-copy { transition-duration: .01ms !important; }
+    .gate, .gate-video, .gate-copy, .gate-skip { transition-duration: .01ms !important; }
   }
 </style>
 <noscript><style>.gate { display: none; }</style></noscript>
@@ -142,14 +131,13 @@
   var root = document.documentElement;
   if (!gate || root.classList.contains('gate-off')) return;
 
-  var door = document.getElementById('gate-door');
+  var video = document.getElementById('gate-video');
   var skip = document.getElementById('gate-skip');
-  var scene = document.getElementById('gate-scene');
   var home = document.getElementById('home-content');
   var header = document.getElementById('site-header');
   var opening = false;
   var finished = false;
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   root.classList.add('gate-lock');
   [home, header].forEach(function (element) {
@@ -161,7 +149,7 @@
   function finish() {
     if (finished) return;
     finished = true;
-    try { window.sessionStorage.setItem('gateOpened', '1'); } catch (error) {}
+    try { window.sessionStorage.setItem('gateVideoSeen', '1'); } catch (error) {}
     gate.remove();
     root.classList.remove('gate-lock');
     [home, header].forEach(function (element) {
@@ -176,27 +164,27 @@
     }
   }
 
-  function open(event) {
-    if (event) event.preventDefault();
+  function start() {
     if (opening || finished) return;
     opening = true;
-    try { window.sessionStorage.setItem('gateOpened', '1'); } catch (error) {}
-    if (reduceMotion) {
+    try { window.sessionStorage.setItem('gateVideoSeen', '1'); } catch (error) {}
+    if (reducedMotion) {
       finish();
       return;
     }
-
-    var sceneRect = scene.getBoundingClientRect();
-    var doorRect = door.getBoundingClientRect();
-    scene.style.setProperty('--gate-origin-x', (doorRect.left + doorRect.width * .728 - sceneRect.left) + 'px');
-    scene.style.setProperty('--gate-origin-y', (doorRect.top + doorRect.height * .665 - sceneRect.top) + 'px');
-    gate.classList.add('opening');
-    window.setTimeout(function () { gate.classList.add('entering'); }, 1100);
-    window.setTimeout(function () { gate.classList.add('leaving'); }, 2550);
-    window.setTimeout(finish, 2900);
+    var playback = video.play();
+    if (playback && typeof playback.catch === 'function') playback.catch(finish);
   }
 
-  door.addEventListener('click', open);
+  video.addEventListener('timeupdate', function () {
+    if (video.currentTime >= .72) gate.classList.add('opening');
+    if (video.currentTime >= 1.2) gate.classList.add('entering');
+  });
+  video.addEventListener('ended', function () {
+    gate.classList.add('leaving');
+    window.setTimeout(finish, 360);
+  });
+  video.addEventListener('error', finish);
   skip.addEventListener('click', function (event) {
     event.preventDefault();
     finish();
@@ -206,15 +194,12 @@
       finish();
       return;
     }
-    if (event.key !== 'Tab') return;
-    if (event.shiftKey && document.activeElement === door) {
+    if (event.key === 'Tab') {
       event.preventDefault();
       skip.focus();
-    } else if (!event.shiftKey && document.activeElement === skip) {
-      event.preventDefault();
-      door.focus();
     }
   });
-  door.focus({ preventScroll: true });
+  skip.focus({ preventScroll: true });
+  window.setTimeout(start, 220);
 })();
 </script>
