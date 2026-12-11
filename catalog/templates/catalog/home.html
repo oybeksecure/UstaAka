@@ -3,6 +3,7 @@
 <script>try{if(sessionStorage.getItem('gateOpened'))document.documentElement.classList.add('gate-off');}catch(e){}</script>
 {% endblock %}
 {% block content %}
+<div id="home-content">
 {% include "catalog/_slider.html" %}
 <h1>Darvoza, eshik, naves: dizaynni tanlang, usta topamiz</h1>
 <p class="muted">Katalogdan dizayn tanlang, hududingizdagi ustalarning narxini ko'ring va to'g'ridan-to'g'ri bog'laning.</p>
@@ -12,6 +13,7 @@
 <h2>Yangi dizaynlar</h2>
 <div class="grid">
   {% for d in designs %}{% include "catalog/_design_card.html" %}{% empty %}<p>Hozircha dizaynlar qo'shilmagan.</p>{% endfor %}
+</div>
 </div>
 {% include "catalog/_gate.html" %}
 {% endblock %}

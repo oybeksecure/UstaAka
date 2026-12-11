@@ -137,6 +137,18 @@ class BannerTests(BaseData):
         for hidden in ("Yashirin", "Tugagan", "Hali boshlanmagan"):
             self.assertNotContains(resp, hidden)
         self.assertContains(resp, 'id="gate"')
+        self.assertContains(resp, 'id="home-content"')
+        self.assertContains(resp, 'id="gate-door"')
+        self.assertContains(resp, 'id="gate-skip"')
+        self.assertContains(resp, 'aria-modal="true"')
+        self.assertContains(resp, "/static/catalog/ustaaka-gate.png")
+        self.assertContains(resp, "/static/catalog/ustaaka-wicket.png")
+
+    def test_gate_supports_keyboard_and_reduced_motion(self):
+        resp = self.client.get(reverse("home"))
+        self.assertContains(resp, "prefers-reduced-motion: reduce")
+        self.assertContains(resp, "event.key === 'Escape'")
+        self.assertContains(resp, "aria-label=\"O'ng tomondagi kichik eshikni ochib, UstaAka katalogiga kiring\"")
 
     def test_gate_only_on_home(self):
         resp = self.client.get(reverse("design", args=[self.design.slug]))
