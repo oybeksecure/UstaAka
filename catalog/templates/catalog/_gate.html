@@ -1,50 +1,218 @@
-<div id="gate" class="gate" role="dialog" aria-label="Darvozani oching">
-  <div class="leaf left">{% include "catalog/_gate_leaf.html" %}</div>
-  <div class="leaf right">{% include "catalog/_gate_leaf.html" %}</div>
-  <div class="gate-cta">
-    <button id="gate-open" type="button" class="gate-btn">Darvozani oching</button>
-    <p>UstaAka: darvoza, eshik, naves. Dizaynni tanlang, usta topamiz.</p>
-    <a href="#" id="gate-skip" class="gate-skip">O'tkazib yuborish</a>
+{% load static %}
+<section
+  id="gate"
+  class="gate"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="gate-title"
+  aria-describedby="gate-help"
+>
+  <div class="gate-frame">
+    <div class="gate-scene" id="gate-scene" aria-hidden="true">
+      <img class="gate-art" src="{% static 'catalog/ustaaka-gate.png' %}" alt="">
+      <button
+        id="gate-door"
+        class="gate-wicket"
+        type="button"
+        aria-label="O'ng tomondagi kichik eshikni ochib, UstaAka katalogiga kiring"
+      ></button>
+    </div>
   </div>
-</div>
+  <div class="gate-copy">
+    <p class="gate-brand">UstaAka</p>
+    <h2 id="gate-title">Ustaxonaga marhamat</h2>
+    <p id="gate-help">Kirish uchun naqshli darvozaning o'ng qanotidagi kichik eshikni oching.</p>
+    <a href="#home-content" id="gate-skip" class="gate-skip">Kirish animatsiyasini o'tkazib yuborish</a>
+  </div>
+</section>
 <style>
-  .gate { position:fixed; left:0; right:0; bottom:0; top:var(--hh,56px); z-index:50; perspective:1400px; overflow:hidden; background:transparent; }
-  .gate .leaf { position:absolute; top:0; bottom:0; width:50%; background:#15181c; transition:transform 1.1s cubic-bezier(.6,.05,.25,1); will-change:transform; }
-  .gate .leaf svg { width:100%; height:100%; display:block; }
-  .gate .left { left:0; transform-origin:left center; border-right:2px solid #000; }
-  .gate .right { right:0; transform-origin:right center; border-left:2px solid #000; }
-  .gate.open .left { transform:rotateY(-98deg); }
-  .gate.open .right { transform:rotateY(98deg); }
-  .gate.open { pointer-events:none; opacity:0; transition:opacity .4s ease .8s; }
-  .gate-cta { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); text-align:center; color:#f4f1ea; width:min(88%,420px); z-index:2; transition:opacity .3s; }
-  .gate.open .gate-cta { opacity:0; }
-  .gate-cta p { margin:14px 0 6px; text-shadow:0 1px 6px #000; }
-  .gate-btn { font-size:1.2rem; padding:14px 28px; border-radius:999px; box-shadow:0 0 0 0 rgba(181,67,15,.7); animation:gatepulse 1.8s infinite; }
-  .gate-skip { color:#cfc9bb; font-size:.9rem; }
-  @keyframes gatepulse { 70% { box-shadow:0 0 0 18px rgba(181,67,15,0); } 100% { box-shadow:0 0 0 0 rgba(181,67,15,0); } }
-  .gate-off .gate { display:none; }
-  .gate-lock { overflow:hidden; }
-  @media (prefers-reduced-motion: reduce) { .gate .leaf, .gate.open { transition:none; } .gate-btn { animation:none; } }
+  .gate {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow: hidden;
+    isolation: isolate;
+    color: #f4f1ea;
+    background:
+      radial-gradient(ellipse at 64% 57%, rgba(198, 115, 50, .56) 0, rgba(132, 73, 37, .25) 13%, transparent 37%),
+      radial-gradient(ellipse at 50% 42%, #414344 0, #24282a 62%, #151719 100%);
+    opacity: 1;
+    transition: opacity .34s ease;
+  }
+  .gate-frame {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(111vw, 104.3vh, 950px);
+    height: min(94vh, 850px);
+    height: min(94dvh, 850px);
+    transform: translate(-50%, -50%);
+  }
+  .gate-scene {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    perspective: 1100px;
+    filter: drop-shadow(0 22px 32px rgba(0, 0, 0, .45));
+    transform-origin: var(--gate-origin-x, 65%) var(--gate-origin-y, 66%);
+    transition: transform 1.22s cubic-bezier(.67, 0, .88, .38), filter 1.22s ease;
+  }
+  .gate-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .gate-wicket {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: url("{% static 'catalog/ustaaka-wicket.png' %}") center / 100% 100% no-repeat;
+    clip-path: polygon(55.1% 39.5%, 70.9% 39%, 73.2% 94.6%, 55.1% 94.5%);
+    transform-origin: 70.8% 66%;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    transition: transform .58s cubic-bezier(.2, .72, .3, 1), filter .2s ease;
+    cursor: pointer;
+  }
+  .gate-wicket:hover,
+  .gate-wicket:focus-visible {
+    filter: drop-shadow(0 0 4px rgba(255, 219, 162, .95)) drop-shadow(0 0 12px rgba(224, 142, 73, .9));
+  }
+  .gate-wicket:focus-visible { outline: none; }
+  .gate-copy {
+    position: absolute;
+    z-index: 2;
+    top: max(14px, env(safe-area-inset-top));
+    left: 50%;
+    width: min(92vw, 520px);
+    padding: 14px 18px 16px;
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 16px;
+    background: rgba(18, 20, 21, .62);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, .2);
+    text-align: center;
+    transform: translateX(-50%);
+    backdrop-filter: blur(10px);
+    transition: opacity .24s ease, transform .24s ease;
+  }
+  .gate-brand {
+    margin: 0 0 2px;
+    color: #f08a4b;
+    font-size: .83rem;
+    font-weight: 800;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+  .gate-copy h2 { margin: 0; font-size: clamp(1.15rem, 3vw, 1.55rem); }
+  .gate-copy #gate-help { margin: 4px 0 7px; font-size: .88rem; color: #e3ded5; }
+  .gate-skip { color: #f2c39c; font-size: .82rem; }
+  .gate-skip:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 2px; }
+  .gate.opening .gate-wicket { transform: rotateY(46deg); }
+  .gate.opening .gate-copy { opacity: 0; transform: translate(-50%, -8px); pointer-events: none; }
+  .gate.entering .gate-scene { transform: scale(5.4); filter: drop-shadow(0 0 0 transparent) blur(.45px); }
+  .gate.leaving { opacity: 0; pointer-events: none; }
+  .gate-lock { overflow: hidden; }
+  .gate-off .gate { display: none; }
+  @media (max-width: 600px) {
+    .gate-frame {
+      left: 46%;
+      width: min(216vw, 104.3vh, 950px);
+      width: min(216vw, 104.3dvh, 950px);
+      height: min(90vh, 850px);
+      height: min(90dvh, 850px);
+    }
+    .gate-copy { top: max(10px, env(safe-area-inset-top)); width: min(94vw, 440px); padding: 11px 14px 12px; }
+    .gate-copy #gate-help { font-size: .82rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gate, .gate-scene, .gate-wicket, .gate-copy { transition-duration: .01ms !important; }
+  }
 </style>
-<noscript><style>.gate{display:none}</style></noscript>
+<noscript><style>.gate { display: none; }</style></noscript>
 <script>
 (function () {
-  var gate = document.getElementById('gate'), root = document.documentElement;
+  var gate = document.getElementById('gate');
+  var root = document.documentElement;
   if (!gate || root.classList.contains('gate-off')) return;
+
+  var door = document.getElementById('gate-door');
+  var skip = document.getElementById('gate-skip');
+  var scene = document.getElementById('gate-scene');
+  var home = document.getElementById('home-content');
   var header = document.getElementById('site-header');
-  function size() { if (header) root.style.setProperty('--hh', header.offsetHeight + 'px'); }
-  size(); window.addEventListener('resize', size);
+  var opening = false;
+  var finished = false;
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   root.classList.add('gate-lock');
-  function open(e) {
-    if (e) e.preventDefault();
-    try { sessionStorage.setItem('gateOpened', '1'); } catch (x) {}
-    gate.classList.add('open');
-    var instant = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setTimeout(function () { root.classList.remove('gate-lock'); gate.style.display = 'none'; }, instant ? 0 : 1300);
+  [home, header].forEach(function (element) {
+    if (!element) return;
+    element.inert = true;
+    element.setAttribute('aria-hidden', 'true');
+  });
+
+  function finish() {
+    if (finished) return;
+    finished = true;
+    try { window.sessionStorage.setItem('gateOpened', '1'); } catch (error) {}
+    gate.remove();
+    root.classList.remove('gate-lock');
+    [home, header].forEach(function (element) {
+      if (!element) return;
+      element.inert = false;
+      element.removeAttribute('aria-hidden');
+    });
+    var heading = home && home.querySelector('h1');
+    if (heading) {
+      heading.setAttribute('tabindex', '-1');
+      heading.focus({ preventScroll: true });
+    }
   }
-  document.getElementById('gate-open').onclick = open;
-  document.getElementById('gate-skip').onclick = open;
-  gate.querySelectorAll('.leaf').forEach(function (l) { l.onclick = open; });
-  document.getElementById('gate-open').focus({preventScroll: true});
+
+  function open(event) {
+    if (event) event.preventDefault();
+    if (opening || finished) return;
+    opening = true;
+    try { window.sessionStorage.setItem('gateOpened', '1'); } catch (error) {}
+    if (reduceMotion) {
+      finish();
+      return;
+    }
+
+    var sceneRect = scene.getBoundingClientRect();
+    var doorRect = door.getBoundingClientRect();
+    scene.style.setProperty('--gate-origin-x', (doorRect.left + doorRect.width * .7 - sceneRect.left) + 'px');
+    scene.style.setProperty('--gate-origin-y', (doorRect.top + doorRect.height * .66 - sceneRect.top) + 'px');
+    gate.classList.add('opening');
+    window.setTimeout(function () { gate.classList.add('entering'); }, 120);
+    window.setTimeout(function () { gate.classList.add('leaving'); }, 1330);
+    window.setTimeout(finish, 1680);
+  }
+
+  door.addEventListener('click', open);
+  skip.addEventListener('click', open);
+  gate.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+      open(event);
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    if (event.shiftKey && document.activeElement === door) {
+      event.preventDefault();
+      skip.focus();
+    } else if (!event.shiftKey && document.activeElement === skip) {
+      event.preventDefault();
+      door.focus();
+    }
+  });
+  door.focus({ preventScroll: true });
 })();
 </script>
