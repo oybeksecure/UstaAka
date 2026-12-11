@@ -7,19 +7,16 @@
   aria-labelledby="gate-title"
   aria-describedby="gate-help"
 >
-  <div class="gate-bob"><div class="gate-cam" id="gate-cam">
-  <video
-    id="gate-video"
-    class="gate-video"
-    muted
-    playsinline
-    preload="auto"
-    poster="{% static 'catalog/gate-entrance-poster.jpg' %}"
-    aria-hidden="true"
-  >
-    <source src="{% static 'catalog/gate-entrance.mp4' %}" type="video/mp4">
-  </video>
-  </div></div>
+  <div class="gate-bob">
+    <div class="gate-rig" id="gate-rig">
+      <img class="gate-frame" src="{% static 'catalog/gate-frame.webp' %}" alt="" draggable="false">
+      <div class="gate-door" id="gate-door">
+        <div class="gate-leaf" id="gate-leaf">
+          <img src="{% static 'catalog/gate-leaf.webp' %}" alt="" draggable="false">
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="gate-copy">
     <p class="gate-brand">UstaAka</p>
     <h2 id="gate-title">Ustaxonaga marhamat</h2>
@@ -36,26 +33,65 @@
     overflow: hidden;
     isolation: isolate;
     color: #f4f1ea;
-    background: rgba(12, 15, 17, .2);
-    backdrop-filter: blur(3px) saturate(.9);
+    background: transparent;
+    cursor: pointer;
     opacity: 1;
-    transition: opacity .42s ease;
   }
-  .gate-bob, .gate-cam { position: absolute; inset: 0; }
-  .gate-cam { transform: scale(1); transform-origin: var(--ox, 65%) var(--oy, 60%); will-change: transform; }
-  .gate-video {
+  .gate-bob { position: absolute; inset: 0; }
+  .gate-rig {
+    position: absolute;
+    left: var(--rx, 0px);
+    top: var(--ry, 0px);
+    width: var(--rw, 100vw);
+    height: var(--rh, 56.25vw);
+    transform-origin: 61.04% 60.93%;
+    transform: translate(0, 0) scale(1);
+    will-change: transform;
+  }
+  .gate-frame {
     position: absolute;
     inset: 0;
-    display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: center;
+    display: block;
     user-select: none;
     -webkit-user-drag: none;
   }
-  .gate.walking .gate-cam { transform: scale(1.35); transition: transform var(--walk, 3.4s) cubic-bezier(.3, 0, .6, 1); }
-  .gate.entering .gate-cam { transform: scale(9); transition: transform 2s cubic-bezier(.6, 0, .85, .55); }
+  .gate-door {
+    position: absolute;
+    left: 52.4%;
+    top: 30.19%;
+    width: 17.29%;
+    height: 61.48%;
+    perspective: var(--persp, 900px);
+  }
+  .gate-leaf {
+    position: absolute;
+    inset: 0;
+    transform-origin: 100% 50%;
+    transform: rotateY(0deg);
+    filter: brightness(1);
+  }
+  .gate-leaf img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .gate.opening .gate-leaf {
+    transform: rotateY(-104deg);
+    filter: brightness(.45);
+    transition: transform var(--open, 2.6s) cubic-bezier(.45, .05, .3, 1), filter var(--open, 2.6s) ease;
+  }
+  .gate.walking .gate-rig {
+    transform: translate(0, 0) scale(var(--kw, 1.2));
+    transition: transform var(--open, 2.6s) cubic-bezier(.3, 0, .6, 1);
+  }
+  .gate.entering .gate-rig {
+    transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--k, 5));
+    transition: transform 1.8s cubic-bezier(.5, 0, .35, 1);
+  }
   .gate.walking .gate-bob { animation: gatebob .8s ease-in-out infinite alternate; }
   .gate.entering .gate-bob { animation-duration: .6s; }
   @keyframes gatebob { from { transform: translateY(-4px); } to { transform: translateY(5px); } }
@@ -84,22 +120,7 @@
   }
   .gate-copy h2 { margin: 0; font-size: clamp(1.1rem, 2.2vw, 1.4rem); }
   .gate-copy #gate-help { margin: 3px 0 0; font-size: .82rem; color: #e3ded5; }
-  .gate-skip {
-    position: absolute;
-    z-index: 2;
-    top: max(20px, env(safe-area-inset-top));
-    right: max(20px, env(safe-area-inset-right));
-    padding: 9px 13px;
-    border: 1px solid rgba(255, 255, 255, .18);
-    border-radius: 999px;
-    background: rgba(18, 20, 21, .76);
-    color: #f2c39c;
-    font-size: .8rem;
-    text-decoration: none;
-    backdrop-filter: blur(8px);
-    transition: opacity .22s ease;
-  }
-  .gate { cursor: pointer; }
+  .gate.started .gate-copy { opacity: 0; transform: translateY(-8px); }
   .gate-tap {
     position: absolute;
     z-index: 2;
@@ -122,16 +143,27 @@
   .gate-tap:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
   .gate.started .gate-tap { opacity: 0; pointer-events: none; animation: none; }
   @keyframes gatetap { 70% { box-shadow: 0 0 0 20px rgba(240, 138, 75, 0); } 100% { box-shadow: 0 0 0 0 rgba(240, 138, 75, 0); } }
+  .gate-skip {
+    position: absolute;
+    z-index: 2;
+    top: max(20px, env(safe-area-inset-top));
+    right: max(20px, env(safe-area-inset-right));
+    padding: 9px 13px;
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 999px;
+    background: rgba(18, 20, 21, .76);
+    color: #f2c39c;
+    font-size: .8rem;
+    text-decoration: none;
+    backdrop-filter: blur(8px);
+  }
   .gate-skip:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-  .gate.started .gate-copy { opacity: 0; transform: translateY(-8px); }
-  .gate.entering .gate-skip { opacity: .72; }
   .gate.leaving { opacity: 0; pointer-events: none; transition: opacity .6s ease; }
   .gate-arrive { animation: gatearrive .9s ease-out both; }
-  @keyframes gatearrive { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+  @keyframes gatearrive { from { opacity: .4; transform: scale(1.03); } to { opacity: 1; transform: none; } }
   .gate-lock { overflow: hidden; }
   .gate-off .gate { display: none; }
   @media (max-width: 600px) {
-    .gate-video { object-position: 64% center; }
     .gate-copy {
       top: max(10px, env(safe-area-inset-top));
       left: max(10px, env(safe-area-inset-left));
@@ -147,9 +179,10 @@
       padding: 8px 11px;
       font-size: .74rem;
     }
+    .gate-tap { bottom: max(64px, env(safe-area-inset-bottom)); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .gate, .gate-cam, .gate-copy, .gate-skip, .gate-tap, .gate-bob { transition-duration: .01ms !important; animation: none !important; }
+    .gate, .gate-rig, .gate-leaf, .gate-copy, .gate-skip, .gate-tap, .gate-bob { transition-duration: .01ms !important; animation: none !important; }
     .gate-arrive { animation: none; }
   }
 </style>
@@ -160,19 +193,40 @@
   var root = document.documentElement;
   if (!gate || root.classList.contains('gate-off')) return;
 
-  var video = document.getElementById('gate-video');
   var skip = document.getElementById('gate-skip');
   var tap = document.getElementById('gate-tap');
-  var cam = document.getElementById('gate-cam');
-  var PLAYBACK_SPEED = 0.45;
-  var DOOR_X = 0.655;
-  var DOOR_Y = 0.6;
-  var entered = false;
   var home = document.getElementById('home-content');
   var header = document.getElementById('site-header');
+  var OPEN_MS = 2600;
+  var WALK_IN_AT_MS = 2100;
+  var DOOR_X = 0.6104, DOOR_Y = 0.6093, DOOR_W = 0.1729, DOOR_H = 0.6148;
   var opening = false;
   var finished = false;
+  var entered = false;
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function layout() {
+    var vw = gate.clientWidth, vh = gate.clientHeight;
+    var rw = Math.max(vw, vh * 16 / 9), rh = rw * 9 / 16;
+    var rx = Math.min(0, Math.max(vw - rw, vw / 2 - DOOR_X * rw));
+    var ry = (vh - rh) / 2;
+    var cx = rx + DOOR_X * rw, cy = ry + DOOR_Y * rh;
+    var hw = DOOR_W * rw, hh = DOOR_H * rh;
+    var k = 1.06 * Math.max(vw / hw, vh / hh);
+    var kw = Math.max(1.12, 1 + (k - 1) * 0.2);
+    var s = gate.style;
+    s.setProperty('--rx', rx.toFixed(1) + 'px');
+    s.setProperty('--ry', ry.toFixed(1) + 'px');
+    s.setProperty('--rw', rw.toFixed(1) + 'px');
+    s.setProperty('--rh', rh.toFixed(1) + 'px');
+    s.setProperty('--tx', (vw / 2 - cx).toFixed(1) + 'px');
+    s.setProperty('--ty', (vh / 2 - cy).toFixed(1) + 'px');
+    s.setProperty('--k', k.toFixed(3));
+    s.setProperty('--kw', kw.toFixed(3));
+    s.setProperty('--persp', (hw * 3.2).toFixed(0) + 'px');
+  }
+  layout();
+  window.addEventListener('resize', layout);
 
   root.classList.add('gate-lock');
   [home, header].forEach(function (element) {
@@ -202,17 +256,6 @@
     }
   }
 
-  function aimCamera() {
-    var w = gate.clientWidth, h = gate.clientHeight;
-    var vw = video.videoWidth || 1920, vh = video.videoHeight || 1080;
-    var k = Math.max(w / vw, h / vh);
-    var posX = window.matchMedia('(max-width: 600px)').matches ? 0.64 : 0.5;
-    var x = (w - vw * k) * posX + DOOR_X * vw * k;
-    var y = (h - vh * k) * 0.5 + DOOR_Y * vh * k;
-    gate.style.setProperty('--ox', x.toFixed(0) + 'px');
-    gate.style.setProperty('--oy', y.toFixed(0) + 'px');
-  }
-
   function walkThrough() {
     if (entered || finished) return;
     entered = true;
@@ -229,20 +272,11 @@
       finish();
       return;
     }
-    aimCamera();
-    var rate = PLAYBACK_SPEED;
-    var seconds = (video.duration || 1.55) / rate;
-    gate.style.setProperty('--walk', seconds.toFixed(2) + 's');
-    gate.classList.add('walking');
-    video.playbackRate = rate;
-    var playback = video.play();
-    if (playback && typeof playback.catch === 'function') playback.catch(finish);
-    window.setTimeout(walkThrough, seconds * 1000 + 2500);
+    gate.style.setProperty('--open', (OPEN_MS / 1000) + 's');
+    gate.classList.add('opening', 'walking');
+    window.setTimeout(walkThrough, WALK_IN_AT_MS);
   }
 
-  video.addEventListener('ended', walkThrough);
-  window.addEventListener('resize', aimCamera);
-  video.addEventListener('error', finish);
   skip.addEventListener('click', function (event) {
     event.preventDefault();
     finish();

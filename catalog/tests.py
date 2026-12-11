@@ -138,22 +138,20 @@ class BannerTests(BaseData):
             self.assertNotContains(resp, hidden)
         self.assertContains(resp, 'id="gate"')
         self.assertContains(resp, 'id="home-content"')
-        self.assertContains(resp, 'id="gate-video"')
+        self.assertContains(resp, 'id="gate-leaf"')
         self.assertContains(resp, 'id="gate-skip"')
         self.assertContains(resp, 'aria-modal="true"')
-        self.assertContains(resp, "/static/catalog/gate-entrance.mp4")
-        self.assertContains(resp, "/static/catalog/gate-entrance-poster.jpg")
-        self.assertNotContains(resp, 'id="gate-door"')
+        self.assertContains(resp, "/static/catalog/gate-frame.webp")
+        self.assertContains(resp, "/static/catalog/gate-leaf.webp")
 
     def test_gate_supports_keyboard_and_reduced_motion(self):
         resp = self.client.get(reverse("home"))
         self.assertContains(resp, "prefers-reduced-motion: reduce")
         self.assertContains(resp, "event.key === 'Escape'")
-        self.assertContains(resp, "video.play()")
-        self.assertContains(resp, 'id="gate-cam"')
+        self.assertContains(resp, 'id="gate-rig"')
         self.assertContains(resp, "walkThrough")
         self.assertContains(resp, 'id="gate-tap"')
-        self.assertContains(resp, "PLAYBACK_SPEED")
+        self.assertContains(resp, "OPEN_MS")
         self.assertNotContains(resp, "window.setTimeout(start")
 
     def test_gate_only_on_home(self):
