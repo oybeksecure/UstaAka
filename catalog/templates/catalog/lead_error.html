@@ -1,0 +1,9 @@
+{% extends "catalog/base.html" %}
+{% block content %}
+<h1>Zakazni yuborib bo'lmadi</h1>
+{% if message %}<p>{{ message }}</p>{% endif %}
+{% for field, errors in form.errors.items %}
+<ul class="errorlist">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+{% endfor %}
+<p><a href="{% url 'design' design.slug %}">← Orqaga qaytib, qayta urinib ko'ring</a></p>
+{% endblock %}

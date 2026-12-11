@@ -1,0 +1,51 @@
+{% extends "catalog/base.html" %}
+{% block title %}{{ design.title }} · Usta platformasi{% endblock %}
+{% block content %}
+<div class="hero">
+  <div class="img">{% if design.photo %}<img src="{{ design.photo.url }}" alt="{{ design.title }}">{% else %}Rasm yo'q{% endif %}</div>
+  <div class="info">
+    <h1>{{ design.title }}</h1>
+    <p>{{ design.short_description }}</p>
+    {% if design.price_min %}<p class="price">Taxminiy narx: {{ design.price_min }}{% if design.price_max %} – {{ design.price_max }}{% endif %} so'm ({{ design.get_unit_display }})</p>
+    <p class="muted">Aniq narx o'lchamga qarab o'zgaradi: usta borib o'lchagach aytadi.</p>{% endif %}
+    {% if design.materials %}<p><b>Material:</b> {{ design.materials }}</p>{% endif %}
+    {% if design.paint_options %}<p><b>Rang-boyoq:</b> {{ design.paint_options }}</p>{% endif %}
+    {% if design.description %}<p>{{ design.description|linebreaksbr }}</p>{% endif %}
+  </div>
+</div>
+
+<h2>Ustalar</h2>
+<div class="chips">
+  <a class="chip {% if not region_slug %}active{% endif %}" href="?">Barcha hududlar</a>
+  {% for r in regions %}<a class="chip {% if r.slug == region_slug %}active{% endif %}" href="?region={{ r.slug }}">{{ r.name }}</a>{% endfor %}
+</div>
+
+{% for sd in shop_designs %}
+<div class="shop">
+  <h3>{{ sd.shop.name }}
+    {% if sd.premium %}<span class="badge">Tavsiya etiladi</span>{% endif %}
+    {% if sd.shop.verified %}<span class="badge v">Tasdiqlangan</span>{% endif %}
+  </h3>
+  <div class="muted">{{ sd.shop.region }} · tajriba: {{ sd.shop.years_experience }} yil · {{ sd.shop.get_level_display }} · bajarilgan zakazlar: {{ sd.done }}</div>
+  {% if sd.price_from %}<div class="price">Narxi: {{ sd.price_from }}{% if sd.price_to %} – {{ sd.price_to }}{% endif %} so'm</div>{% endif %}
+  {% if sd.lead_days %}<div class="muted">Tayyor bo'lish: ~{{ sd.lead_days }} kun</div>{% endif %}
+  <details>
+    <summary>Zakaz berish</summary>
+    <form method="post" action="{% url 'lead_create' design.slug %}">
+      {% csrf_token %}
+      <input type="hidden" name="shop" value="{{ sd.shop.id }}">
+      <p><input name="client_name" placeholder="Ismingiz"></p>
+      <p><input name="client_phone" placeholder="Telefon: +998 ..." required inputmode="tel"></p>
+      <p><select name="region" required>
+        <option value="">Hududingiz</option>
+        {% for r in regions %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}
+      </select></p>
+      <p><textarea name="note" rows="2" placeholder="Izoh (o'lcham, istaklar)"></textarea></p>
+      <button type="submit">Yuborish</button>
+    </form>
+  </details>
+</div>
+{% empty %}
+<p>Bu dizayn bo'yicha hozircha ustalar yo'q{% if region_slug %} (tanlangan hududda){% endif %}.</p>
+{% endfor %}
+{% endblock %}

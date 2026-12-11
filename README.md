@@ -1,0 +1,51 @@
+# Usta platformasi (MVP)
+
+Temir konstruksiyalar (darvoza, eshik, naves, panjara) bo'yicha dizayn katalogi va ustalarni topish platformasi.
+
+- **Sayt** (Django): katalog, dizayn sahifasi, hudud bo'yicha ustalar ro'yxati, zakaz formasi.
+- **Telegram bot** (aiogram): ustaga zakaz xabari va tugmalar (qabul qildim / rad etaman). Usta botga shaxsiy havola orqali ulanadi.
+- **Admin panel** (`/admin/`): hududlar, kategoriyalar, dizaynlar, ustalar, zakazlar.
+
+## Tez ishga tushirish (lokal)
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py seed_demo      # namuna ma'lumot (haqiqiy ustalar emas)
+python manage.py runserver
+```
+
+Sayt: http://127.0.0.1:8000/ , admin: http://127.0.0.1:8000/admin/
+
+## Telegram botni ulash
+
+1. @BotFather orqali bot yarating, tokenni oling.
+2. `TELEGRAM_BOT_TOKEN` ni `.env` ga yozing (namuna: `.env.example`).
+3. Botni ishga tushiring: `python -m bot.run`
+4. Adminda ustani oching: `link_code` maydonini ko'ring va ustaga
+   `https://t.me/<bot_username>?start=<link_code>` havolasini bering.
+   Usta havolani ochsa, uning Telegrami do'koniga bog'lanadi.
+5. Mijoz sayt orqali zakaz yuborsa, ustaga xabar tushadi.
+
+## Serverga qo'yish (Docker)
+
+```bash
+cp .env.example .env   # qiymatlarni to'ldiring
+docker compose up -d --build
+docker compose exec web python manage.py createsuperuser
+```
+
+## Testlar
+
+```bash
+python manage.py test
+```
+
+## Keyingi qadamlar
+
+- Yangi dizayn qo'shilganda mos ustalarga "yasay olasizmi?" xabari
+- Ish tugagach mijozdan baho so'rash, sharhlar
+- Premium joylashuvni boshqarish, ustalar darajasi (level) avtomatik
+- Rasmlarni siqish (WebP), bir nechta rasm

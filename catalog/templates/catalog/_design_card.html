@@ -1,0 +1,8 @@
+<a class="card" href="{% url 'design' d.slug %}">
+  <div class="img">{% if d.photo %}<img src="{{ d.photo.url }}" alt="{{ d.title }}">{% else %}Rasm yo'q{% endif %}</div>
+  <div class="body">
+    <h3>{{ d.title }}</h3>
+    <div class="muted">{{ d.short_description }}</div>
+    {% if d.price_min %}<div class="price">{{ d.price_min|default:"" }}{% if d.price_max %} – {{ d.price_max }}{% endif %} so'm</div>{% endif %}
+  </div>
+</a>

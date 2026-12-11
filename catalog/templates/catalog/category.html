@@ -1,0 +1,8 @@
+{% extends "catalog/base.html" %}
+{% block title %}{{ category.name }} · Usta platformasi{% endblock %}
+{% block content %}
+<h1>{{ category.name }}</h1>
+<div class="grid">
+  {% for d in designs %}{% include "catalog/_design_card.html" %}{% empty %}<p>Bu kategoriyada hozircha dizaynlar yo'q.</p>{% endfor %}
+</div>
+{% endblock %}

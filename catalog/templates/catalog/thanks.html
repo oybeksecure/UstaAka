@@ -1,0 +1,7 @@
+{% extends "catalog/base.html" %}
+{% block content %}
+<h1>Zakaz yuborildi</h1>
+<p><b>{{ lead.shop.name }}</b> ustasiga «{{ lead.design.title }}» bo'yicha murojaatingiz yuborildi. Usta tez orada siz bilan bog'lanadi.</p>
+<p>Kutmasdan o'zingiz bog'lanmoqchi bo'lsangiz: <b>{{ lead.shop.phone }}</b></p>
+<p><a href="{% url 'design' lead.design.slug %}">← Dizaynga qaytish</a></p>
+{% endblock %}
