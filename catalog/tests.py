@@ -148,6 +148,10 @@ class BannerTests(BaseData):
         resp = self.client.get(reverse("home"))
         self.assertContains(resp, "prefers-reduced-motion: reduce")
         self.assertContains(resp, "event.key === 'Escape'")
+        self.assertContains(resp, "skip.addEventListener('click'")
+        self.assertContains(resp, "window.setTimeout(function () { gate.classList.add('entering'); }, 1100)")
+        self.assertContains(resp, "rotateY(78deg)")
+        self.assertContains(resp, "rgba(12, 15, 17, .54)")
         self.assertContains(resp, "aria-label=\"O'ng tomondagi kichik eshikni ochib, UstaAka katalogiga kiring\"")
 
     def test_gate_only_on_home(self):
