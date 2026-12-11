@@ -21,8 +21,9 @@
   <div class="gate-copy">
     <p class="gate-brand">UstaAka</p>
     <h2 id="gate-title">Ustaxonaga marhamat</h2>
-    <p id="gate-help">Darvoza ochilib, asosiy sahifaga olib kiradi.</p>
+    <p id="gate-help">Darvozani ochish uchun ekranga bosing.</p>
   </div>
+  <button type="button" id="gate-tap" class="gate-tap">Darvozani ochish uchun bosing</button>
   <a href="#home-content" id="gate-skip" class="gate-skip">Animatsiyani o'tkazib yuborish</a>
 </section>
 <style>
@@ -94,6 +95,29 @@
     backdrop-filter: blur(8px);
     transition: opacity .22s ease;
   }
+  .gate { cursor: pointer; }
+  .gate-tap {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    bottom: max(36px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    padding: 14px 28px;
+    border: 0;
+    border-radius: 999px;
+    background: #b5430f;
+    color: #fff;
+    font: inherit;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 0 0 rgba(240, 138, 75, .75);
+    animation: gatetap 1.8s infinite;
+    transition: opacity .25s ease;
+  }
+  .gate-tap:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .gate.started .gate-tap { opacity: 0; pointer-events: none; animation: none; }
+  @keyframes gatetap { 70% { box-shadow: 0 0 0 20px rgba(240, 138, 75, 0); } 100% { box-shadow: 0 0 0 0 rgba(240, 138, 75, 0); } }
   .gate-skip:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
   .gate.opening .gate-video { opacity: .48; }
   .gate.opening .gate-copy { opacity: 0; transform: translateY(-8px); }
@@ -121,7 +145,7 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .gate, .gate-video, .gate-copy, .gate-skip { transition-duration: .01ms !important; }
+    .gate, .gate-video, .gate-copy, .gate-skip, .gate-tap { transition-duration: .01ms !important; animation: none !important; }
   }
 </style>
 <noscript><style>.gate { display: none; }</style></noscript>
@@ -133,6 +157,8 @@
 
   var video = document.getElementById('gate-video');
   var skip = document.getElementById('gate-skip');
+  var tap = document.getElementById('gate-tap');
+  var PLAYBACK_SPEED = 0.45;
   var home = document.getElementById('home-content');
   var header = document.getElementById('site-header');
   var opening = false;
@@ -149,7 +175,6 @@
   function finish() {
     if (finished) return;
     finished = true;
-    try { window.sessionStorage.setItem('gateVideoSeen', '1'); } catch (error) {}
     gate.remove();
     root.classList.remove('gate-lock');
     [home, header].forEach(function (element) {
@@ -167,11 +192,12 @@
   function start() {
     if (opening || finished) return;
     opening = true;
-    try { window.sessionStorage.setItem('gateVideoSeen', '1'); } catch (error) {}
+    gate.classList.add('started');
     if (reducedMotion) {
       finish();
       return;
     }
+    video.playbackRate = PLAYBACK_SPEED;
     var playback = video.play();
     if (playback && typeof playback.catch === 'function') playback.catch(finish);
   }
@@ -196,10 +222,13 @@
     }
     if (event.key === 'Tab') {
       event.preventDefault();
-      skip.focus();
+      (document.activeElement === tap ? skip : tap).focus();
     }
   });
-  skip.focus({ preventScroll: true });
-  window.setTimeout(start, 220);
+  gate.addEventListener('click', function (event) {
+    if (event.target.closest('#gate-skip')) return;
+    start();
+  });
+  tap.focus({ preventScroll: true });
 })();
 </script>

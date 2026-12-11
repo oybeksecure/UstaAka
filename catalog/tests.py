@@ -152,7 +152,9 @@ class BannerTests(BaseData):
         self.assertContains(resp, "video.play()")
         self.assertContains(resp, "video.currentTime >= .72")
         self.assertContains(resp, "video.currentTime >= 1.2")
-        self.assertContains(resp, "sessionStorage.setItem('gateVideoSeen', '1')")
+        self.assertContains(resp, 'id="gate-tap"')
+        self.assertContains(resp, "PLAYBACK_SPEED")
+        self.assertNotContains(resp, "window.setTimeout(start")
 
     def test_gate_only_on_home(self):
         resp = self.client.get(reverse("design", args=[self.design.slug]))

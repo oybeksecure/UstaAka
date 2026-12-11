@@ -1,6 +1,6 @@
 {% extends "catalog/base.html" %}
 {% block head %}
-<script>try{if(sessionStorage.getItem('gateVideoSeen'))document.documentElement.classList.add('gate-off');}catch(e){}</script>
+<script>try{var n=performance.getEntriesByType('navigation')[0],r=n&&n.type==='reload',i=document.referrer&&new URL(document.referrer).origin===location.origin;if(i&&!r)document.documentElement.classList.add('gate-off');}catch(e){}</script>
 {% endblock %}
 {% block content %}
 <div id="home-content">
