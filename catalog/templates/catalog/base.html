@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Usta platformasi{% endblock %}</title>
+<title>{% block title %}UstaAka{% endblock %}</title>
 <style>
   :root { --dark:#1f2328; --light:#f4f1ea; --card:#e9e4d8; --accent:#b5430f; --muted:#4a4f57; }
   * { box-sizing:border-box; }
@@ -42,7 +42,7 @@
 </head>
 <body>
 <header>
-  <a class="brand" href="{% url 'home' %}">Usta platformasi</a>
+  <a class="brand" href="{% url 'home' %}">UstaAka</a>
   {% for c in categories %}<a href="{% url 'category' c.slug %}">{{ c.name }}</a>{% endfor %}
 </header>
 <main>

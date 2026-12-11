@@ -37,7 +37,7 @@ async def start(message: Message, command: CommandObject):
             await message.answer("Havola noto'g'ri yoki eskirgan. Administratorga murojaat qiling.")
         return
     await message.answer(
-        "Salom! Bu usta boti. Ulanish uchun administrator bergan shaxsiy havolani oching."
+        "Assalomu alaykum, usta aka! Bu UstaAka boti. Ulanish uchun administrator bergan shaxsiy havolani oching."
     )
 
 

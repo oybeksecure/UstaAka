@@ -1,4 +1,4 @@
-# Usta platformasi (MVP)
+# UstaAka (MVP)
 
 Temir konstruksiyalar (darvoza, eshik, naves, panjara) bo'yicha dizayn katalogi va ustalarni topish platformasi.
 
