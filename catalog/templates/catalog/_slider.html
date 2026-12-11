@@ -1,0 +1,74 @@
+{% if banners %}
+<section class="slider" aria-roledescription="carousel" aria-label="E'lonlar">
+  <div class="track" id="slider-track">
+    {% for b in banners %}
+    <article class="slide"{% if b.image %} style="background-image:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.1)),url('{{ b.image.url }}')"{% endif %}>
+      <div class="slide-body">
+        <h2>{{ b.title }}</h2>
+        {% if b.text %}<p>{{ b.text }}</p>{% endif %}
+        {% if b.link_url %}<a class="slide-btn" href="{{ b.link_url }}">{{ b.link_label|default:"Batafsil" }}</a>{% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% if banners|length > 1 %}
+  <button class="nav prev" type="button" aria-label="Oldingi">&#8249;</button>
+  <button class="nav next" type="button" aria-label="Keyingi">&#8250;</button>
+  <div class="dots" id="slider-dots"></div>
+  {% endif %}
+</section>
+<style>
+  .slider { position:relative; border-radius:14px; overflow:hidden; margin:0 0 24px; background:var(--dark); }
+  .slider .track { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; scroll-behavior:smooth; }
+  .slider .track::-webkit-scrollbar { display:none; }
+  .slide { flex:0 0 100%; scroll-snap-align:start; min-height:300px; background-size:cover; background-position:center; background-color:#2b3036; color:#fff; display:flex; align-items:flex-end; }
+  .slide-body { padding:28px 32px 44px; max-width:640px; }
+  .slide-body h2 { margin:0 0 6px; font-size:1.7rem; }
+  .slide-body p { margin:0 0 14px; opacity:.92; }
+  .slide-btn { display:inline-block; background:var(--accent); color:#fff; padding:9px 18px; border-radius:8px; text-decoration:none; font-weight:700; }
+  .slider .nav { position:absolute; top:50%; transform:translateY(-50%); width:38px; height:38px; padding:0; border-radius:50%; background:rgba(0,0,0,.45); font-size:1.6rem; line-height:1; }
+  .slider .prev { left:10px; } .slider .next { right:10px; }
+  .dots { position:absolute; bottom:12px; left:0; right:0; display:flex; justify-content:center; gap:8px; }
+  .dots button { width:10px; height:10px; padding:0; border-radius:50%; background:rgba(255,255,255,.5); }
+  .dots button.on { background:#fff; }
+  @media (max-width:600px){ .slide{min-height:240px;} .slide-body h2{font-size:1.3rem;} .slider .nav{display:none;} }
+</style>
+<script>
+(function () {
+  var track = document.getElementById('slider-track');
+  if (!track) return;
+  var slides = track.children, n = slides.length, i = 0, timer;
+  var dotsBox = document.getElementById('slider-dots');
+  var dots = [];
+  if (dotsBox) {
+    for (var k = 0; k < n; k++) {
+      (function (k) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.setAttribute('aria-label', 'Slayd ' + (k + 1));
+        b.onclick = function () { go(k); restart(); };
+        dotsBox.appendChild(b); dots.push(b);
+      })(k);
+    }
+  }
+  function mark() { dots.forEach(function (d, k) { d.className = k === i ? 'on' : ''; }); }
+  function go(k) { i = (k + n) % n; track.scrollTo({left: i * track.clientWidth, behavior: 'smooth'}); mark(); }
+  function restart() {
+    clearInterval(timer);
+    if (n > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      timer = setInterval(function () { go(i + 1); }, 5000);
+    }
+  }
+  var prev = document.querySelector('.slider .prev'), next = document.querySelector('.slider .next');
+  if (prev) prev.onclick = function () { go(i - 1); restart(); };
+  if (next) next.onclick = function () { go(i + 1); restart(); };
+  var t;
+  track.addEventListener('scroll', function () {
+    clearTimeout(t);
+    t = setTimeout(function () { i = Math.round(track.scrollLeft / track.clientWidth); mark(); }, 80);
+  });
+  track.addEventListener('pointerdown', function () { clearInterval(timer); });
+  track.addEventListener('pointerup', restart);
+  mark(); restart();
+})();
+</script>
+{% endif %}

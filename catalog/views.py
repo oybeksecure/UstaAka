@@ -4,7 +4,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from .forms import LeadForm
-from .models import Category, Design, Lead, Region, Shop, ShopDesign
+from .models import Banner, Category, Design, Lead, Region, Shop, ShopDesign
 from .notify import send_lead_to_shop
 
 
@@ -14,6 +14,7 @@ def home(request):
         "catalog/home.html",
         {
             "categories": Category.objects.all(),
+            "banners": Banner.visible(),
             "designs": Design.objects.filter(is_published=True).select_related("category")[:12],
         },
     )

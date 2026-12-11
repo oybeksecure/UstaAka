@@ -133,3 +133,34 @@ class Lead(models.Model):
 
     def __str__(self):
         return f"#{self.pk} {self.design} → {self.shop}"
+
+
+class Banner(models.Model):
+    """Bosh sahifadagi aylanib turuvchi slayd (admindan boshqariladi)."""
+
+    title = models.CharField("Sarlavha", max_length=120)
+    text = models.CharField("Qisqa matn", max_length=220, blank=True)
+    image = models.ImageField("Rasm", upload_to="banners/", blank=True)
+    link_url = models.CharField("Havola (ixtiyoriy)", max_length=300, blank=True,
+                                help_text="Masalan: /dizayn/kovka-darvoza/ yoki https://...")
+    link_label = models.CharField("Tugma matni", max_length=40, blank=True, default="Batafsil")
+    order = models.PositiveIntegerField("Tartib", default=0)
+    is_active = models.BooleanField("Ko'rsatilsin", default=True)
+    starts_at = models.DateTimeField("Boshlanishi", null=True, blank=True)
+    ends_at = models.DateTimeField("Tugashi", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "Slayd"
+        verbose_name_plural = "Slaydlar"
+        ordering = ["order", "-id"]
+
+    def __str__(self):
+        return self.title
+
+    @classmethod
+    def visible(cls):
+        now = timezone.now()
+        return cls.objects.filter(is_active=True).filter(
+            models.Q(starts_at__isnull=True) | models.Q(starts_at__lte=now),
+            models.Q(ends_at__isnull=True) | models.Q(ends_at__gte=now),
+        )

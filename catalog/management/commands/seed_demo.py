@@ -49,4 +49,12 @@ class Command(BaseCommand):
                 ShopDesign.objects.get_or_create(
                     shop=shop, design=d, defaults=dict(price_from=d.price_min, price_to=d.price_max, lead_days=5 + i)
                 )
+        from catalog.models import Banner
+
+        for i, (t, txt, link, lbl) in enumerate([
+            ("Usta qilgan haqiqiy ishlar", "Admin'da Slaydlar bo'limidan o'z rasmlaringizni yuklang.", "", ""),
+            ("Eng ko'p buyurtma qilingan darvoza", "Kovka naqshli darvoza: ustalar narxini solishtiring.", "/dizayn/kovka-naqshli-darvoza/", "Ko'rish"),
+            ("Qanday ishlaydi?", "Dizayn tanlang, usta bilan bog'laning, usta o'lchab beradi.", "", ""),
+        ]):
+            Banner.objects.get_or_create(title=t, defaults=dict(text=txt, link_url=link, link_label=lbl or "Batafsil", order=i))
         self.stdout.write(self.style.SUCCESS("Namuna ma'lumotlar qo'shildi"))

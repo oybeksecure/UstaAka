@@ -6,7 +6,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .bot_logic import link_shop, update_lead_status
-from .models import Category, Design, Lead, Region, Shop, ShopDesign
+from .models import Banner, Category, Design, Lead, Region, Shop, ShopDesign
 
 
 class BaseData(TestCase):
@@ -124,3 +124,20 @@ class BotLogicTests(BaseData):
         self.assertIsNone(update_lead_status(lead.pk, "hack", 111))  # noto'g'ri amal
         updated = update_lead_status(lead.pk, "accept", 111)
         self.assertEqual(updated.status, Lead.Status.ACCEPTED)
+
+
+class BannerTests(BaseData):
+    def test_home_shows_active_banner_and_gate(self):
+        Banner.objects.create(title="Aksiya qishda", text="10%")
+        Banner.objects.create(title="Yashirin", is_active=False)
+        Banner.objects.create(title="Tugagan", ends_at=timezone.now() - timedelta(days=1))
+        Banner.objects.create(title="Hali boshlanmagan", starts_at=timezone.now() + timedelta(days=1))
+        resp = self.client.get(reverse("home"))
+        self.assertContains(resp, "Aksiya qishda")
+        for hidden in ("Yashirin", "Tugagan", "Hali boshlanmagan"):
+            self.assertNotContains(resp, hidden)
+        self.assertContains(resp, 'id="gate"')
+
+    def test_gate_only_on_home(self):
+        resp = self.client.get(reverse("design", args=[self.design.slug]))
+        self.assertNotContains(resp, 'id="gate"')

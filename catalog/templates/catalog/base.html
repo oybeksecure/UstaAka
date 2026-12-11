@@ -39,9 +39,10 @@
   .hero .info { flex:1 1 320px; }
   .errorlist { color:#a01919; padding-left:18px; margin:4px 0; }
 </style>
+{% block head %}{% endblock %}
 </head>
 <body>
-<header>
+<header id="site-header">
   <a class="brand" href="{% url 'home' %}">UstaAka</a>
   {% for c in categories %}<a href="{% url 'category' c.slug %}">{{ c.name }}</a>{% endfor %}
 </header>

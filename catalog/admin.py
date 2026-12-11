@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Category, Design, Lead, Region, Shop, ShopDesign
+from .models import Banner, Category, Design, Lead, Region, Shop, ShopDesign
 
 
 @admin.register(Region)
@@ -40,3 +40,9 @@ class ShopAdmin(admin.ModelAdmin):
 class LeadAdmin(admin.ModelAdmin):
     list_display = ("id", "design", "shop", "client_phone", "region", "status", "created_at")
     list_filter = ("status", "region")
+
+
+@admin.register(Banner)
+class BannerAdmin(admin.ModelAdmin):
+    list_display = ("title", "order", "is_active", "starts_at", "ends_at")
+    list_editable = ("order", "is_active")

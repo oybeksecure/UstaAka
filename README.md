@@ -49,3 +49,7 @@ python manage.py test
 - Ish tugagach mijozdan baho so'rash, sharhlar
 - Premium joylashuvni boshqarish, ustalar darajasi (level) avtomatik
 - Rasmlarni siqish (WebP), bir nechta rasm
+
+## Bosh sahifa: darvoza va slayder
+- Bosh sahifaga kirganda ikki tavaqali darvoza chiqadi, bosilsa ochiladi (bir sessiyada bir marta). Darvoza `catalog/templates/catalog/_gate*.html` da, SVG bilan chizilgan. Keyinchalik haqiqiy foto bilan almashtirish mumkin.
+- Aylanib turuvchi slaydlar admin panelda **Slaydlar** bo'limidan boshqariladi: rasm, sarlavha, matn, havola, tartib, boshlanish/tugash sanasi.
