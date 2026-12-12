@@ -11,6 +11,7 @@
     {% if design.materials %}<p><b>Material:</b> {{ design.materials }}</p>{% endif %}
     {% if design.paint_options %}<p><b>Rang-boyoq:</b> {{ design.paint_options }}</p>{% endif %}
     {% if design.description %}<p>{{ design.description|linebreaksbr }}</p>{% endif %}
+    {% if creator %}<p class="muted">Mahsulotni qo'shgan usta: <a href="{% url 'shop' creator.slug %}"><b>{{ creator.name }}</b></a> ({{ creator.region }})</p>{% endif %}
   </div>
 </div>
 
@@ -21,8 +22,8 @@
 </div>
 
 {% for sd in shop_designs %}
-<div class="shop">
-  <h3>{{ sd.shop.name }}
+<div class="shop" id="shop-{{ sd.shop.id }}">
+  <h3><a href="{% url 'shop' sd.shop.slug %}">{{ sd.shop.name }}</a>
     {% if sd.premium %}<span class="badge">Tavsiya etiladi</span>{% endif %}
     {% if sd.shop.verified %}<span class="badge v">Tasdiqlangan</span>{% endif %}
   </h3>

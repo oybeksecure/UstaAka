@@ -53,3 +53,10 @@ python manage.py test
 ## Bosh sahifa: darvoza va slayder
 - Bosh sahifaga kirganda ikki tavaqali darvoza chiqadi, bosilsa ochiladi (bir sessiyada bir marta). Darvoza `catalog/templates/catalog/_gate*.html` da, SVG bilan chizilgan. Keyinchalik haqiqiy foto bilan almashtirish mumkin.
 - Aylanib turuvchi slaydlar admin panelda **Slaydlar** bo'limidan boshqariladi: rasm, sarlavha, matn, havola, tartib, boshlanish/tugash sanasi.
+
+## Usta katalogi va profili
+- Umumiy katalog (Dizaynlar) admin tomonidan yig'iladi. Usta botga ulangach **📋 Katalogim** orqali o'zi yasay oladiganlarini belgilaydi (✅/➕) va narxini yozadi.
+- Katalogda yo'q mahsulotni usta **➕ Yangi mahsulot** orqali qo'shadi (nom, kategoriya, rasm, tavsif, narx). U darhol saytda chiqadi, lekin `needs_review` belgisi bilan adminga xabar boradi.
+- Admin: Dizaynlar ro'yxatida "Tekshirilishi kerak" filtri; "Tekshirildi deb belgilash" va "Nashrdan olib tashlash" amallari.
+- Har bir ustaning profil sahifasi: `/usta/<slug>/`. Mahsulot sahifasida uni qo'shgan usta va barcha ustalar profil havolasi bilan ko'rinadi.
+- Admin xabarlari uchun muhit o'zgaruvchilari: `TELEGRAM_ADMIN_CHAT_ID` (o'z chat ID'ingiz, @userinfobot orqali bilib oling) va `SITE_URL`.

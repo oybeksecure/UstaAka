@@ -55,3 +55,36 @@ def send_lead_to_shop(lead) -> bool:
     except httpx.HTTPError:
         log.exception("Lead %s: Telegramga yuborishda xato", lead.pk)
         return False
+
+
+def send_text(chat_id, text: str) -> bool:
+    token = settings.TELEGRAM_BOT_TOKEN
+    if not token or not chat_id:
+        return False
+    try:
+        resp = httpx.post(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            json={"chat_id": chat_id, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True},
+            timeout=10,
+        )
+        resp.raise_for_status()
+        return True
+    except httpx.HTTPError:
+        log.exception("Telegramga xabar yuborishda xato")
+        return False
+
+
+def notify_admin_new_design(design) -> bool:
+    """Admin ga: usta yangi mahsulot qo'shdi, tekshirib chiqing."""
+    chat_id = settings.TELEGRAM_ADMIN_CHAT_ID
+    shop = design.created_by
+    text = (
+        "🆕 <b>Usta yangi mahsulot qo'shdi</b>\n"
+        f"Mahsulot: <b>{html.escape(design.title)}</b>\n"
+        f"Kategoriya: {html.escape(design.category.name)}\n"
+        f"Usta: {html.escape(shop.name if shop else '—')}\n"
+        f"Narx: {design.price_min or '—'} – {design.price_max or '—'} so'm\n"
+        f"Tavsif: {html.escape(design.short_description[:200])}\n\n"
+        f"Tekshirish: {settings.SITE_URL}/admin/catalog/design/{design.pk}/change/"
+    )
+    return send_text(chat_id, text)

@@ -17,9 +17,18 @@ class CategoryAdmin(admin.ModelAdmin):
 @admin.register(Design)
 class DesignAdmin(admin.ModelAdmin):
     prepopulated_fields = {"slug": ("title",)}
-    list_display = ("title", "category", "price_min", "price_max", "is_published")
-    list_filter = ("category", "is_published")
+    list_display = ("title", "category", "created_by", "needs_review", "price_min", "price_max", "is_published")
+    list_filter = ("needs_review", "is_published", "category")
     search_fields = ("title",)
+    actions = ["mark_reviewed", "unpublish"]
+
+    @admin.action(description="Tekshirildi deb belgilash")
+    def mark_reviewed(self, request, queryset):
+        queryset.update(needs_review=False)
+
+    @admin.action(description="Nashrdan olib tashlash")
+    def unpublish(self, request, queryset):
+        queryset.update(is_published=False)
 
 
 class ShopDesignInline(admin.TabularInline):
@@ -29,6 +38,7 @@ class ShopDesignInline(admin.TabularInline):
 
 @admin.register(Shop)
 class ShopAdmin(admin.ModelAdmin):
+    prepopulated_fields = {"slug": ("name",)}
     list_display = ("name", "phone", "region", "level", "verified", "is_active", "telegram_id")
     list_filter = ("region", "level", "verified", "is_active")
     search_fields = ("name", "phone", "owner_name")

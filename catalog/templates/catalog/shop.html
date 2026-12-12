@@ -1,0 +1,31 @@
+{% extends "catalog/base.html" %}
+{% block title %}{{ shop.name }} · UstaAka{% endblock %}
+{% block content %}
+<div class="hero">
+  <div class="img">{% if shop.photo %}<img src="{{ shop.photo.url }}" alt="{{ shop.name }}">{% else %}Rasm yo'q{% endif %}</div>
+  <div class="info">
+    <h1>{{ shop.name }}
+      {% if shop.is_premium %}<span class="badge">Tavsiya etiladi</span>{% endif %}
+      {% if shop.verified %}<span class="badge v">Tasdiqlangan</span>{% endif %}
+    </h1>
+    <p class="muted">{{ shop.region }} · tajriba: {{ shop.years_experience }} yil · {{ shop.get_level_display }} · bajarilgan zakazlar: {{ done }}</p>
+    {% if shop.about %}<p>{{ shop.about|linebreaksbr }}</p>{% endif %}
+    <p class="muted">Zakaz berish uchun quyidan mahsulotni tanlang: usta Telegram orqali javob beradi.</p>
+  </div>
+</div>
+
+<h2>Ustaning katalogi</h2>
+<div class="grid">
+  {% for it in items %}
+  <a class="card" href="{% url 'design' it.design.slug %}#shop-{{ shop.id }}">
+    <div class="img">{% if it.design.photo %}<img src="{{ it.design.photo.url }}" alt="{{ it.design.title }}">{% else %}Rasm yo'q{% endif %}</div>
+    <div class="body">
+      <h3>{{ it.design.title }}</h3>
+      <div class="muted">{{ it.design.category.name }}{% if it.lead_days %} · ~{{ it.lead_days }} kun{% endif %}</div>
+      {% if it.price_from %}<div class="price">{{ it.price_from }}{% if it.price_to %} – {{ it.price_to }}{% endif %} so'm</div>
+      {% elif it.design.price_min %}<div class="price">{{ it.design.price_min }}{% if it.design.price_max %} – {{ it.design.price_max }}{% endif %} so'm</div>{% endif %}
+    </div>
+  </a>
+  {% empty %}<p>Usta hali katalogini to'ldirmagan.</p>{% endfor %}
+</div>
+{% endblock %}

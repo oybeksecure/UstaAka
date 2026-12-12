@@ -157,3 +157,118 @@ class BannerTests(BaseData):
     def test_gate_only_on_home(self):
         resp = self.client.get(reverse("design", args=[self.design.slug]))
         self.assertNotContains(resp, 'id="gate"')
+
+
+import io
+import tempfile
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
+from PIL import Image
+
+from . import bot_logic
+from .notify import notify_admin_new_design
+
+
+def _png_bytes():
+    buf = io.BytesIO()
+    Image.new("RGB", (40, 40), "gray").save(buf, "PNG")
+    return buf.getvalue()
+
+
+class ShopProfileTests(BaseData):
+    def test_slug_is_generated_and_unique(self):
+        s1 = Shop.objects.create(name="Usta Akmal", phone="+998904444444", region=self.tashkent)
+        s2 = Shop.objects.create(name="Usta Akmal", phone="+998905555555", region=self.tashkent)
+        self.assertEqual(s1.slug, "usta-akmal")
+        self.assertEqual(s2.slug, "usta-akmal-2")
+
+    def test_shop_page_lists_catalog(self):
+        resp = self.client.get(reverse("shop", args=[self.shop_a.slug]))
+        self.assertContains(resp, "Usta A")
+        self.assertContains(resp, "Kovka darvoza")
+        self.assertNotContains(resp, "Qoralama")
+
+    def test_shop_page_404_for_inactive(self):
+        self.shop_a.is_active = False
+        self.shop_a.save()
+        self.assertEqual(self.client.get(reverse("shop", args=[self.shop_a.slug])).status_code, 404)
+
+    def test_design_page_links_shop_and_creator(self):
+        self.design.created_by = self.shop_b
+        self.design.save()
+        resp = self.client.get(reverse("design", args=[self.design.slug]))
+        self.assertContains(resp, reverse("shop", args=[self.shop_b.slug]))
+        self.assertContains(resp, "Mahsulotni qo'shgan usta")
+
+
+@override_settings(MEDIA_ROOT=tempfile.mkdtemp(), TELEGRAM_BOT_TOKEN="", TELEGRAM_ADMIN_CHAT_ID="")
+class ArtisanCatalogTests(BaseData):
+    def test_toggle_and_overview(self):
+        new_design = Design.objects.create(
+            category=self.design.category, title="Boshqa", slug="boshqa", short_description="x", is_published=True
+        )
+        self.assertTrue(bot_logic.toggle_design(self.shop_a, new_design.pk))
+        self.assertFalse(bot_logic.toggle_design(self.shop_a, new_design.pk))
+        self.assertTrue(bot_logic.toggle_design(self.shop_a, new_design.pk))
+        self.assertIsNone(bot_logic.toggle_design(self.shop_a, self.draft.pk))
+        (cat, mine, total), = bot_logic.category_overview(self.shop_a)
+        self.assertEqual((mine, total), (2, 2))
+
+    def test_parse_price_range(self):
+        p = bot_logic.parse_price_range
+        self.assertEqual(p("900000-1400000"), (900000, 1400000))
+        self.assertEqual(p("900 000 – 1 400 000"), (900000, 1400000))
+        self.assertEqual(p("1400000-900000"), (900000, 1400000))
+        self.assertEqual(p("1200000"), (1200000, None))
+        for bad in ("", "abc", "5", "1-2-3", "99999999999999"):
+            self.assertIsNone(p(bad), bad)
+
+    def test_set_shop_price(self):
+        self.assertTrue(bot_logic.set_shop_price(self.shop_a, self.design.pk, "800000-1100000"))
+        sd = ShopDesign.objects.get(shop=self.shop_a, design=self.design)
+        self.assertEqual((sd.price_from, sd.price_to), (800000, 1100000))
+        self.assertFalse(bot_logic.set_shop_price(self.shop_a, self.design.pk, "narx"))
+
+    def test_create_artisan_design_is_live_but_flagged(self):
+        status, design = bot_logic.create_artisan_design(
+            self.shop_a, "Yangi turdagi darvoza", self.design.category_id,
+            "Qalin profil, ikki qavat bo'yoq", "1000000-1500000", _png_bytes(),
+        )
+        self.assertEqual(status, "created")
+        self.assertTrue(design.is_published and design.needs_review)
+        self.assertEqual(design.created_by, self.shop_a)
+        self.assertTrue(design.photo.name.startswith("designs/"))
+        self.assertTrue(ShopDesign.objects.filter(shop=self.shop_a, design=design).exists())
+        self.assertContains(self.client.get(reverse("home")), "Yangi turdagi darvoza")
+
+    def test_create_artisan_design_rejects_duplicates_and_bad_input(self):
+        status, existing = bot_logic.create_artisan_design(
+            self.shop_a, "kovka DARVOZA", self.design.category_id, "tavsif tavsif", "1000000", _png_bytes()
+        )
+        self.assertEqual((status, existing), ("exists", self.design))
+        status, _ = bot_logic.create_artisan_design(
+            self.shop_a, "Boshqa", self.design.category_id, "tavsif tavsif", "narx yo'q", _png_bytes()
+        )
+        self.assertEqual(status, "invalid")
+
+    def test_notify_admin_without_token_is_noop(self):
+        status, design = bot_logic.create_artisan_design(
+            self.shop_a, "Yana bitta", self.design.category_id, "tavsif tavsif", "1000000", _png_bytes()
+        )
+        self.assertFalse(notify_admin_new_design(design))
+
+    def test_admin_actions(self):
+        from django.contrib.auth import get_user_model
+
+        user = get_user_model().objects.create_superuser("adm", "a@a.uz", "pw")
+        self.client.force_login(user)
+        self.design.needs_review = True
+        self.design.save()
+        url = reverse("admin:catalog_design_changelist")
+        self.client.post(url, {"action": "mark_reviewed", "_selected_action": [self.design.pk]})
+        self.design.refresh_from_db()
+        self.assertFalse(self.design.needs_review)
+        self.client.post(url, {"action": "unpublish", "_selected_action": [self.design.pk]})
+        self.design.refresh_from_db()
+        self.assertFalse(self.design.is_published)

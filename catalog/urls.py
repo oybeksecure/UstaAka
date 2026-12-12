@@ -7,5 +7,6 @@ urlpatterns = [
     path("kategoriya/<slug:slug>/", views.category_detail, name="category"),
     path("dizayn/<slug:slug>/", views.design_detail, name="design"),
     path("dizayn/<slug:slug>/zakaz/", views.lead_create, name="lead_create"),
+    path("usta/<slug:slug>/", views.shop_detail, name="shop"),
     path("rahmat/<int:pk>/", views.lead_thanks, name="lead_thanks"),
 ]

@@ -2,6 +2,7 @@ import secrets
 
 from django.db import models
 from django.utils import timezone
+from django.utils.text import slugify
 
 
 class Region(models.Model):
@@ -48,6 +49,11 @@ class Design(models.Model):
     price_max = models.PositiveIntegerField("Narx (gacha), so'm", null=True, blank=True)
     photo = models.ImageField("Rasm", upload_to="designs/", blank=True)
     is_published = models.BooleanField("Nashr qilingan", default=False)
+    created_by = models.ForeignKey(
+        "Shop", null=True, blank=True, on_delete=models.SET_NULL, related_name="created_designs",
+        verbose_name="Qo'shgan usta",
+    )
+    needs_review = models.BooleanField("Tekshirilishi kerak", default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -66,6 +72,9 @@ class Shop(models.Model):
         TOP = 2, "Top"
 
     name = models.CharField("Usta / sex nomi", max_length=150)
+    slug = models.SlugField(max_length=170, unique=True, blank=True)
+    about = models.TextField("O'zi haqida", blank=True)
+    photo = models.ImageField("Profil rasmi", upload_to="shops/", blank=True)
     owner_name = models.CharField("Ism", max_length=150, blank=True)
     phone = models.CharField("Telefon", max_length=30)
     region = models.ForeignKey(Region, on_delete=models.PROTECT, related_name="shops")
@@ -85,6 +94,16 @@ class Shop(models.Model):
 
     def __str__(self):
         return self.name
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base = slugify(self.name)[:150] or "usta"
+            candidate, n = base, 2
+            while Shop.objects.filter(slug=candidate).exclude(pk=self.pk).exists():
+                candidate = f"{base}-{n}"
+                n += 1
+            self.slug = candidate
+        super().save(*args, **kwargs)
 
     @property
     def is_premium(self):

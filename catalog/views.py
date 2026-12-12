@@ -58,8 +58,20 @@ def design_detail(request, slug):
             "regions": Region.objects.all(),
             "region_slug": region_slug,
             "form": LeadForm(),
+            "creator": design.created_by if design.created_by and design.created_by.is_active else None,
         },
     )
+
+
+def shop_detail(request, slug):
+    shop = get_object_or_404(Shop.objects.select_related("region"), slug=slug, is_active=True)
+    items = (
+        ShopDesign.objects.filter(shop=shop, is_active=True, design__is_published=True)
+        .select_related("design", "design__category")
+        .order_by("design__category__order", "design__title")
+    )
+    done = shop.leads.filter(status=Lead.Status.DONE).count()
+    return render(request, "catalog/shop.html", {"shop": shop, "items": items, "done": done})
 
 
 @require_POST
