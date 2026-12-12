@@ -1,0 +1,10 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+{% block extrahead %}{{ block.super }}<link rel="icon" href="{% static 'catalog/brand/favicon.ico' %}" sizes="any">{% endblock %}
+{% block branding %}
+<h1 id="site-name"><a href="{% url 'admin:index' %}" style="display:inline-flex;align-items:center;gap:10px">
+  <img src="{% static 'catalog/brand/logo-mark-light.png' %}" alt="" style="height:30px;width:auto">
+  <span>{{ site_header|default:_('Django administration') }}</span></a></h1>
+{% endblock %}
+{% block nav-global %}{% endblock %}
