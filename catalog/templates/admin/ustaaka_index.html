@@ -1,0 +1,18 @@
+{% extends "admin/index.html" %}
+{% block content %}
+<style>
+  .ua-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin:0 0 22px; }
+  .ua-stat { display:block; padding:14px 16px; border:1px solid var(--hairline-color,#ddd); border-radius:10px; text-decoration:none; background:var(--body-bg,#fff); }
+  .ua-stat b { display:block; font-size:1.9rem; line-height:1.1; color:var(--body-fg,#222); }
+  .ua-stat span { color:var(--body-quiet-color,#666); font-size:.85rem; }
+  .ua-stat.hot b { color:#b5430f; }
+  .ua-help { margin:0 0 20px; color:var(--body-quiet-color,#666); font-size:.9rem; }
+</style>
+<div class="ua-stats">
+  {% for s in stats %}
+  <a class="ua-stat{% if s.hot and s.value %} hot{% endif %}" href="{{ s.url }}"><b>{{ s.value }}</b><span>{{ s.label }}</span></a>
+  {% endfor %}
+</div>
+<p class="ua-help">Kundalik tartib: 1) yangi zakazlarni ko'ring, 2) usta qo'shgan mahsulotlarni tekshiring, 3) yangi ustalarni qo'shib, botga ulanish havolasini yuboring.</p>
+{{ block.super }}
+{% endblock %}

@@ -5,9 +5,32 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 
-class Region(models.Model):
+def unique_slug(model, source, pk=None, max_len=150, fallback="element"):
+    base = slugify(source)[:max_len] or fallback
+    candidate, n = base, 2
+    while model.objects.filter(slug=candidate).exclude(pk=pk).exists():
+        candidate = f"{base}-{n}"
+        n += 1
+    return candidate
+
+
+class AutoSlugMixin:
+    """Havola nomi bo'sh qolsa, nomidan avtomatik yasaydi (adminda slug ko'rsatilmaydi)."""
+
+    slug_source = "name"
+    slug_fallback = "element"
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = unique_slug(
+                type(self), getattr(self, self.slug_source), self.pk, fallback=self.slug_fallback
+            )
+        super().save(*args, **kwargs)
+
+
+class Region(AutoSlugMixin, models.Model):
     name = models.CharField("Hudud", max_length=100, unique=True)
-    slug = models.SlugField(unique=True)
+    slug = models.SlugField("Havola nomi", unique=True, blank=True)
 
     class Meta:
         verbose_name = "Hudud"
@@ -18,10 +41,10 @@ class Region(models.Model):
         return self.name
 
 
-class Category(models.Model):
+class Category(AutoSlugMixin, models.Model):
     name = models.CharField("Kategoriya", max_length=100)
-    slug = models.SlugField(unique=True)
-    order = models.PositiveIntegerField(default=0)
+    slug = models.SlugField("Havola nomi", unique=True, blank=True)
+    order = models.PositiveIntegerField("Tartib raqami", default=0)
 
     class Meta:
         verbose_name = "Kategoriya"
@@ -32,19 +55,22 @@ class Category(models.Model):
         return self.name
 
 
-class Design(models.Model):
+class Design(AutoSlugMixin, models.Model):
+    slug_source = "title"
+    slug_fallback = "mahsulot"
+
     class Unit(models.TextChoices):
         M2 = "m2", "kv.m uchun"
         PIECE = "piece", "dona uchun (standart o'lcham)"
 
-    category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="designs")
+    category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="designs", verbose_name="Kategoriya")
     title = models.CharField("Nomi", max_length=200)
-    slug = models.SlugField(unique=True)
+    slug = models.SlugField("Havola nomi", unique=True, blank=True)
     short_description = models.CharField("Qisqa tavsif", max_length=250)
     description = models.TextField("To'liq tavsif", blank=True)
     materials = models.CharField("Material", max_length=250, blank=True)
     paint_options = models.CharField("Rang-boyoq", max_length=250, blank=True)
-    unit = models.CharField(max_length=10, choices=Unit.choices, default=Unit.M2)
+    unit = models.CharField("Narx birligi", max_length=10, choices=Unit.choices, default=Unit.M2)
     price_min = models.PositiveIntegerField("Narx (dan), so'm", null=True, blank=True)
     price_max = models.PositiveIntegerField("Narx (gacha), so'm", null=True, blank=True)
     photo = models.ImageField("Rasm", upload_to="designs/", blank=True)
@@ -54,56 +80,48 @@ class Design(models.Model):
         verbose_name="Qo'shgan usta",
     )
     needs_review = models.BooleanField("Tekshirilishi kerak", default=False)
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField("Qo'shilgan vaqti", auto_now_add=True)
 
     class Meta:
-        verbose_name = "Dizayn (mahsulot)"
-        verbose_name_plural = "Dizaynlar (mahsulotlar)"
+        verbose_name = "Mahsulot"
+        verbose_name_plural = "Mahsulotlar (katalog)"
         ordering = ["-created_at"]
 
     def __str__(self):
         return self.title
 
 
-class Shop(models.Model):
+class Shop(AutoSlugMixin, models.Model):
+    slug_fallback = "usta"
+
     class Level(models.IntegerChoices):
         NEW = 0, "Yangi"
         EXPERIENCED = 1, "Tajribali"
         TOP = 2, "Top"
 
     name = models.CharField("Usta / sex nomi", max_length=150)
-    slug = models.SlugField(max_length=170, unique=True, blank=True)
+    slug = models.SlugField("Havola nomi", max_length=170, unique=True, blank=True)
     about = models.TextField("O'zi haqida", blank=True)
     photo = models.ImageField("Profil rasmi", upload_to="shops/", blank=True)
     owner_name = models.CharField("Ism", max_length=150, blank=True)
     phone = models.CharField("Telefon", max_length=30)
-    region = models.ForeignKey(Region, on_delete=models.PROTECT, related_name="shops")
+    region = models.ForeignKey(Region, on_delete=models.PROTECT, related_name="shops", verbose_name="Hudud")
     years_experience = models.PositiveSmallIntegerField("Tajriba (yil)", default=0)
-    level = models.IntegerField(choices=Level.choices, default=Level.NEW)
+    level = models.IntegerField("Daraja", choices=Level.choices, default=Level.NEW)
     verified = models.BooleanField("Tasdiqlangan", default=False)
     is_active = models.BooleanField("Faol", default=True)
     premium_until = models.DateTimeField("Premium muddati", null=True, blank=True)
-    telegram_id = models.BigIntegerField(null=True, blank=True, unique=True)
-    link_code = models.CharField(max_length=32, unique=True, default=secrets.token_urlsafe, editable=False)
+    telegram_id = models.BigIntegerField("Telegram ID", null=True, blank=True, unique=True)
+    link_code = models.CharField("Ulanish kodi", max_length=32, unique=True, default=secrets.token_urlsafe, editable=False)
     designs = models.ManyToManyField(Design, through="ShopDesign", related_name="shops")
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField("Qo'shilgan vaqti", auto_now_add=True)
 
     class Meta:
-        verbose_name = "Usta (do'kon)"
-        verbose_name_plural = "Ustalar (do'konlar)"
+        verbose_name = "Usta"
+        verbose_name_plural = "Ustalar"
 
     def __str__(self):
         return self.name
-
-    def save(self, *args, **kwargs):
-        if not self.slug:
-            base = slugify(self.name)[:150] or "usta"
-            candidate, n = base, 2
-            while Shop.objects.filter(slug=candidate).exclude(pk=self.pk).exists():
-                candidate = f"{base}-{n}"
-                n += 1
-            self.slug = candidate
-        super().save(*args, **kwargs)
 
     @property
     def is_premium(self):
@@ -113,16 +131,16 @@ class Shop(models.Model):
 class ShopDesign(models.Model):
     """Usta shu dizaynni yasay olishi, o'z narxi va muddati."""
 
-    shop = models.ForeignKey(Shop, on_delete=models.CASCADE)
-    design = models.ForeignKey(Design, on_delete=models.CASCADE)
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, verbose_name="Usta")
+    design = models.ForeignKey(Design, on_delete=models.CASCADE, verbose_name="Mahsulot")
     price_from = models.PositiveIntegerField("Narx (dan)", null=True, blank=True)
     price_to = models.PositiveIntegerField("Narx (gacha)", null=True, blank=True)
     lead_days = models.PositiveSmallIntegerField("Tayyor bo'lish muddati (kun)", null=True, blank=True)
-    is_active = models.BooleanField(default=True)
+    is_active = models.BooleanField("Yasayman", default=True)
 
     class Meta:
-        verbose_name = "Usta dizayni"
-        verbose_name_plural = "Usta dizaynlari"
+        verbose_name = "Ustaning mahsuloti"
+        verbose_name_plural = "Ustaning mahsulotlari"
         constraints = [models.UniqueConstraint(fields=["shop", "design"], name="uniq_shop_design")]
 
     def __str__(self):
@@ -136,18 +154,18 @@ class Lead(models.Model):
         DECLINED = "declined", "Rad etildi"
         DONE = "done", "Bajarildi"
 
-    design = models.ForeignKey(Design, on_delete=models.PROTECT, related_name="leads")
-    shop = models.ForeignKey(Shop, on_delete=models.PROTECT, related_name="leads")
+    design = models.ForeignKey(Design, on_delete=models.PROTECT, related_name="leads", verbose_name="Mahsulot")
+    shop = models.ForeignKey(Shop, on_delete=models.PROTECT, related_name="leads", verbose_name="Usta")
     client_name = models.CharField("Mijoz ismi", max_length=150, blank=True)
     client_phone = models.CharField("Mijoz telefoni", max_length=30)
-    region = models.ForeignKey(Region, on_delete=models.PROTECT)
+    region = models.ForeignKey(Region, on_delete=models.PROTECT, verbose_name="Mijoz hududi")
     note = models.TextField("Izoh", blank=True)
-    status = models.CharField(max_length=10, choices=Status.choices, default=Status.NEW)
-    created_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField("Holati", max_length=10, choices=Status.choices, default=Status.NEW)
+    created_at = models.DateTimeField("Vaqti", auto_now_add=True)
 
     class Meta:
-        verbose_name = "Zakaz (murojaat)"
-        verbose_name_plural = "Zakazlar (murojaatlar)"
+        verbose_name = "Zakaz"
+        verbose_name_plural = "Zakazlar"
         ordering = ["-created_at"]
 
     def __str__(self):

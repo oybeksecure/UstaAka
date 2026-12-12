@@ -272,3 +272,50 @@ class ArtisanCatalogTests(BaseData):
         self.client.post(url, {"action": "unpublish", "_selected_action": [self.design.pk]})
         self.design.refresh_from_db()
         self.assertFalse(self.design.is_published)
+
+
+class AdminPanelTests(BaseData):
+    def setUp(self):
+        super().setUp()
+        from django.contrib.auth import get_user_model
+
+        self.admin_user = get_user_model().objects.create_superuser("boss", "b@b.uz", "pw")
+        self.client.force_login(self.admin_user)
+
+    def test_all_admin_pages_render_in_uzbek(self):
+        urls = [
+            reverse("admin:index"),
+            reverse("admin:catalog_design_changelist"), reverse("admin:catalog_design_add"),
+            reverse("admin:catalog_design_change", args=[self.design.pk]),
+            reverse("admin:catalog_shop_changelist"), reverse("admin:catalog_shop_add"),
+            reverse("admin:catalog_shop_change", args=[self.shop_a.pk]),
+            reverse("admin:catalog_lead_changelist"),
+            reverse("admin:catalog_banner_changelist"), reverse("admin:catalog_banner_add"),
+            reverse("admin:catalog_category_changelist"), reverse("admin:catalog_region_changelist"),
+        ]
+        for url in urls:
+            resp = self.client.get(url)
+            self.assertEqual(resp.status_code, 200, url)
+            html = resp.content.decode()
+            for english in ("Home", "Welcome", "Log out", "Save and", "Toggle theme"):
+                self.assertNotIn(english, html, f"{english} in {url}")
+
+    def test_dashboard_shows_stats(self):
+        resp = self.client.get(reverse("admin:index"))
+        self.assertContains(resp, "Yangi zakazlar")
+        self.assertContains(resp, "UstaAka boshqaruvi")
+
+    def test_slug_is_not_required_in_admin(self):
+        resp = self.client.post(reverse("admin:catalog_region_add"), {"name": "Qashqadaryo"})
+        self.assertEqual(resp.status_code, 302)
+        self.assertTrue(Region.objects.filter(name="Qashqadaryo", slug="qashqadaryo").exists())
+
+    def test_give_premium_and_verify_actions(self):
+        url = reverse("admin:catalog_shop_changelist")
+        self.client.post(url, {"action": "give_premium", "_selected_action": [self.shop_a.pk]})
+        self.client.post(url, {"action": "verify", "_selected_action": [self.shop_a.pk]})
+        self.shop_a.refresh_from_db()
+        self.assertTrue(self.shop_a.is_premium and self.shop_a.verified)
+
+    def test_leads_cannot_be_added_manually(self):
+        self.assertEqual(self.client.get(reverse("admin:catalog_lead_add")).status_code, 403)

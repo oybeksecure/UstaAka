@@ -1,0 +1,444 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: UstaAka\n"
+"Language: uz\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Added {name} “{object}”."
+msgstr "{name} «{object}» qo'shildi."
+
+msgid "Added."
+msgstr "Qo'shildi."
+
+msgid "Changed {fields} for {name} “{object}”."
+msgstr "{name} «{object}» uchun {fields} o'zgartirildi."
+
+msgid "Changed {fields}."
+msgstr "{fields} o'zgartirildi."
+
+msgid "Deleted {name} “{object}”."
+msgstr "{name} «{object}» o'chirildi."
+
+msgid "No fields changed."
+msgstr "Hech narsa o'zgartirilmadi."
+
+msgid "Hold down “Control”, or “Command” on a Mac, to select more than one."
+msgstr ""
+"Bir nechtasini tanlash uchun Ctrl (Mac'da Command) tugmasini bosib turing."
+
+msgid "Select this object for an action - {}"
+msgstr "Amal uchun tanlash - {}"
+
+msgid "The {name} “{obj}” was added successfully."
+msgstr "{name} «{obj}» qo'shildi."
+
+msgid "You may edit it again below."
+msgstr "Uni quyida yana tahrirlashingiz mumkin."
+
+msgid ""
+"The {name} “{obj}” was added successfully. You may add another {name} below."
+msgstr "{name} «{obj}» qo'shildi. Quyida yana qo'shishingiz mumkin."
+
+msgid ""
+"The {name} “{obj}” was changed successfully. You may edit it again below."
+msgstr "{name} «{obj}» saqlandi. Quyida yana tahrirlashingiz mumkin."
+
+msgid ""
+"The {name} “{obj}” was added successfully. You may edit it again below."
+msgstr "{name} «{obj}» qo'shildi. Quyida yana tahrirlashingiz mumkin."
+
+msgid ""
+"The {name} “{obj}” was changed successfully. You may add another {name} "
+"below."
+msgstr "{name} «{obj}» saqlandi. Quyida yana qo'shishingiz mumkin."
+
+msgid "The {name} “{obj}” was changed successfully."
+msgstr "{name} «{obj}» saqlandi."
+
+msgid ""
+"Items must be selected in order to perform actions on them. No items have "
+"been changed."
+msgstr ""
+"Amal bajarish uchun avval ro'yxatdan birorta yozuvni belgilang. Hech narsa "
+"o'zgarmadi."
+
+msgid "No action selected."
+msgstr "Amal tanlanmadi."
+
+msgid "%(name)s with ID “%(key)s” doesn’t exist. Perhaps it was deleted?"
+msgstr "ID «%(key)s» bo'lgan %(name)s topilmadi. Balki o'chirilgandir?"
+
+msgid "0 of %(cnt)s selected"
+msgstr "%(cnt)s tadan 0 tasi tanlandi"
+
+msgid "Change history: %s"
+msgstr "O'zgarishlar tarixi: %s"
+
+msgid "Django site admin"
+msgstr "UstaAka boshqaruvi"
+
+msgid "Django administration"
+msgstr "UstaAka boshqaruvi"
+
+msgid "Site administration"
+msgstr "Boshqaruv paneli"
+
+msgid "Log in"
+msgstr "Kirish"
+
+msgid "%(app)s administration"
+msgstr "%(app)s boshqaruvi"
+
+msgid "Page not found"
+msgstr "Sahifa topilmadi"
+
+msgid "We’re sorry, but the requested page could not be found."
+msgstr "Kechirasiz, so'ralgan sahifa topilmadi."
+
+msgid "Home"
+msgstr "Bosh sahifa"
+
+msgid "Go"
+msgstr "Bajarish"
+
+msgid "Click here to select the objects across all pages"
+msgstr "Barcha sahifalardagi yozuvlarni tanlash uchun bosing"
+
+msgid "Select all %(total_count)s %(module_name)s"
+msgstr "Barcha %(total_count)s ta %(module_name)s ni tanlash"
+
+msgid "Clear selection"
+msgstr "Tanlovni bekor qilish"
+
+msgid "Breadcrumbs"
+msgstr "Joylashuv"
+
+msgid "Models in the %(name)s application"
+msgstr "%(name)s bo'limidagi jadvallar"
+
+msgid "You don’t have permission to view or edit anything."
+msgstr "Sizda ko'rish yoki tahrirlash huquqi yo'q."
+
+msgid ""
+"First, enter a username and password. Then, you’ll be able to edit more user"
+" options."
+msgstr ""
+"Avval login va parol kiriting. Keyin boshqa sozlamalarni tahrirlashingiz "
+"mumkin."
+
+msgid "Enter a new password for the user <strong>%(username)s</strong>."
+msgstr ""
+"<strong>%(username)s</strong> foydalanuvchi uchun yangi parol kiriting."
+
+msgid "Skip to main content"
+msgstr "Asosiy qismga o'tish"
+
+msgid "History"
+msgstr "Tarix"
+
+msgid "Hide counts"
+msgstr "Sonlarni yashirish"
+
+msgid "Show counts"
+msgstr "Sonlarni ko'rsatish"
+
+msgid "Clear all filters"
+msgstr "Filtrlarni tozalash"
+
+msgid "Sorting priority: %(priority_number)s"
+msgstr "Saralash tartibi: %(priority_number)s"
+
+msgid "Toggle sorting"
+msgstr "Saralashni almashtirish"
+
+msgid "Toggle theme (current theme: auto)"
+msgstr "Mavzuni almashtirish (hozir: avtomatik)"
+
+msgid "Toggle theme (current theme: light)"
+msgstr "Mavzuni almashtirish (hozir: yorug')"
+
+msgid "Toggle theme (current theme: dark)"
+msgstr "Mavzuni almashtirish (hozir: qorong'i)"
+
+msgid ""
+"Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? "
+"All of the following related items will be deleted:"
+msgstr ""
+"Haqiqatan ham %(object_name)s «%(escaped_object)s» ni o'chirmoqchimisiz? "
+"Unga bog'liq quyidagilar ham o'chadi:"
+
+msgid ""
+"Deleting the %(object_name)s '%(escaped_object)s' would result in deleting "
+"related objects, but your account doesn't have permission to delete the "
+"following types of objects:"
+msgstr ""
+"%(object_name)s «%(escaped_object)s» ni o'chirish unga bog'liq yozuvlarni "
+"ham o'chiradi, lekin sizda ularni o'chirish huquqi yo'q:"
+
+msgid ""
+"Deleting the %(object_name)s '%(escaped_object)s' would require deleting the"
+" following protected related objects:"
+msgstr ""
+"%(object_name)s «%(escaped_object)s» ni o'chirib bo'lmaydi, chunki unga "
+"bog'liq himoyalangan yozuvlar bor:"
+
+msgid "Objects"
+msgstr "Yozuvlar"
+
+msgid "Yes, I’m sure"
+msgstr "Ha, ishonchim komil"
+
+msgid "No, take me back"
+msgstr "Yo'q, orqaga qaytish"
+
+msgid "Delete multiple objects"
+msgstr "Bir nechta yozuvni o'chirish"
+
+msgid ""
+"Are you sure you want to delete the selected %(objects_name)s? All of the "
+"following objects and their related items will be deleted:"
+msgstr ""
+"Tanlangan %(objects_name)s ni o'chirmoqchimisiz? Quyidagilar va ularga "
+"bog'liq yozuvlar o'chadi:"
+
+msgid ""
+"Deleting the selected %(objects_name)s would result in deleting related "
+"objects, but your account doesn't have permission to delete the following "
+"types of objects:"
+msgstr ""
+"Tanlanganlarni o'chirish bog'liq yozuvlarni ham o'chiradi, lekin sizda "
+"ularni o'chirish huquqi yo'q:"
+
+msgid ""
+"Deleting the selected %(objects_name)s would require deleting the following "
+"protected related objects:"
+msgstr ""
+"Tanlanganlarni o'chirib bo'lmaydi, chunki bog'liq himoyalangan yozuvlar bor:"
+
+msgid " By %(filter_title)s "
+msgstr " %(filter_title)s bo'yicha "
+
+msgid "None available"
+msgstr "Mavjud emas"
+
+msgid "Added:"
+msgstr "Qo'shildi:"
+
+msgid "Changed:"
+msgstr "O'zgartirildi:"
+
+msgid "Deleted:"
+msgstr "O'chirildi:"
+
+msgid "Unknown content"
+msgstr "Noma'lum"
+
+msgid "Forgotten your password or username?"
+msgstr "Parol yoki loginni unutdingizmi?"
+
+msgid "Sidebar"
+msgstr "Yon panel"
+
+msgid "Start typing to filter…"
+msgstr "Qidirish uchun yozing…"
+
+msgid "Filter navigation items"
+msgstr "Menyudan qidirish"
+
+msgid "Date/time"
+msgstr "Sana/vaqt"
+
+msgid "User"
+msgstr "Foydalanuvchi"
+
+msgid "Action"
+msgstr "Amal"
+
+msgid ""
+"This object doesn’t have a change history. It probably wasn’t added via this"
+" admin site."
+msgstr "Bu yozuvning o'zgarish tarixi yo'q."
+
+msgid "Show all"
+msgstr "Hammasini ko'rsatish"
+
+msgid "Popup closing…"
+msgstr "Oyna yopilmoqda…"
+
+msgid "%(full_result_count)s total"
+msgstr "jami %(full_result_count)s ta"
+
+msgid "Save as new"
+msgstr "Yangi sifatida saqlash"
+
+msgid "Save and add another"
+msgstr "Saqlash va yana qo'shish"
+
+msgid "Save and continue editing"
+msgstr "Saqlash va tahrirni davom ettirish"
+
+msgid "Save and view"
+msgstr "Saqlash va ko'rish"
+
+msgid "Close"
+msgstr "Yopish"
+
+msgid "Change selected %(model)s"
+msgstr "Tanlangan %(model)s ni o'zgartirish"
+
+msgid "Add another %(model)s"
+msgstr "Yana %(model)s qo'shish"
+
+msgid "Delete selected %(model)s"
+msgstr "Tanlangan %(model)s ni o'chirish"
+
+msgid "View selected %(model)s"
+msgstr "Tanlangan %(model)s ni ko'rish"
+
+msgid "Log in again"
+msgstr "Qayta kirish"
+
+msgid "Password change"
+msgstr "Parolni o'zgartirish"
+
+msgid "Your password was changed."
+msgstr "Parolingiz o'zgartirildi."
+
+msgid ""
+"Please enter your old password, for security’s sake, and then enter your new"
+" password twice so we can verify you typed it in correctly."
+msgstr ""
+"Xavfsizlik uchun eski parolingizni, keyin yangi parolni ikki marta kiriting."
+
+msgid "Change my password"
+msgstr "Parolni o'zgartirish"
+
+msgid "New password:"
+msgstr "Yangi parol:"
+
+msgid "Confirm password:"
+msgstr "Parolni tasdiqlang:"
+
+msgid "Select all objects on this page for an action"
+msgstr "Sahifadagi hammasini tanlash"
+
+msgid "Select %s to change"
+msgstr "O'zgartirish uchun %s ni tanlang"
+
+msgid "Select %s to view"
+msgstr "Ko'rish uchun %s ni tanlang"
+
+msgid "Old password"
+msgstr "Eski parol"
+
+msgid "Password (again)"
+msgstr "Parol (qayta)"
+
+msgid "username"
+msgstr "login"
+
+msgid "first name"
+msgstr "ism"
+
+msgid "last name"
+msgstr "familiya"
+
+msgid "email address"
+msgstr "email"
+
+msgid "staff status"
+msgstr "admin paneliga kirish huquqi"
+
+msgid "active"
+msgstr "faol"
+
+msgid "date joined"
+msgstr "ro'yxatdan o'tgan sana"
+
+msgid "superuser status"
+msgstr "bosh admin (hamma huquq)"
+
+msgid "user"
+msgstr "foydalanuvchi"
+
+msgid "users"
+msgstr "foydalanuvchilar"
+
+msgid "permissions"
+msgstr "huquqlar"
+
+msgid "user permissions"
+msgstr "foydalanuvchi huquqlari"
+
+msgid "groups"
+msgstr "guruhlar"
+
+msgid "Designates whether the user can log into this admin site."
+msgstr "Foydalanuvchi shu admin paneliga kira oladimi."
+
+msgid ""
+"Designates that this user has all permissions without explicitly assigning "
+"them."
+msgstr "Alohida berilmasa ham hamma huquqlarga ega bo'ladi."
+
+msgid ""
+"Designates whether this user should be treated as active. Unselect this "
+"instead of deleting accounts."
+msgstr "Faol deb hisoblansinmi. O'chirish o'rniga shu belgini olib tashlang."
+
+msgid "Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only."
+msgstr "Majburiy. 150 belgigacha: harf, raqam va @/./+/-/_ belgilari."
+
+msgid "A user with that username already exists."
+msgstr "Bunday login bilan foydalanuvchi bor."
+
+msgid "Specific permissions for this user."
+msgstr "Shu foydalanuvchi uchun alohida huquqlar."
+
+msgid "Logged out"
+msgstr "Chiqildi"
+
+msgid "Password reset"
+msgstr "Parolni tiklash"
+
+msgid "Password change successful"
+msgstr "Parol o'zgartirildi"
+
+msgid "Please correct the error below."
+msgid_plural "Please correct the errors below."
+msgstr[0] "Iltimos, quyidagi xatolarni tuzating."
+
+msgid "%(count)s %(name)s was changed successfully."
+msgid_plural "%(count)s %(name)s were changed successfully."
+msgstr[0] "%(count)s ta %(name)s saqlandi."
+
+msgid "%(total_count)s selected"
+msgid_plural "All %(total_count)s selected"
+msgstr[0] "%(total_count)s ta tanlandi"
+
+msgid "entry"
+msgid_plural "entries"
+msgstr[0] "yozuv"
+
+msgid "%(counter)s result"
+msgid_plural "%(counter)s results"
+msgstr[0] "%(counter)s ta natija"
+
+msgid "Model name"
+msgstr "Bo'lim nomi"
+
+msgid "Add link"
+msgstr "Qo'shish"
+
+msgid "Change or view list link"
+msgstr "Ro'yxatni ochish"
+
+msgid "Recent actions"
+msgstr "So'nggi amallar"
+
+msgid "My actions"
+msgstr "Mening amallarim"

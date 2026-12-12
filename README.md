@@ -60,3 +60,6 @@ python manage.py test
 - Admin: Dizaynlar ro'yxatida "Tekshirilishi kerak" filtri; "Tekshirildi deb belgilash" va "Nashrdan olib tashlash" amallari.
 - Har bir ustaning profil sahifasi: `/usta/<slug>/`. Mahsulot sahifasida uni qo'shgan usta va barcha ustalar profil havolasi bilan ko'rinadi.
 - Admin xabarlari uchun muhit o'zgaruvchilari: `TELEGRAM_ADMIN_CHAT_ID` (o'z chat ID'ingiz, @userinfobot orqali bilib oling) va `SITE_URL`.
+
+## Admin panel (`/admin/`)
+To'liq o'zbekcha va soddalashtirilgan. Bosh sahifada qisqa hisobot (yangi zakazlar, tekshirilishi kerak mahsulotlar, botga ulanmagan ustalar). Ustalar bo'limida: tasdiqlash, 30 kunlik premium berish, yashirish; ustaning kartasida botga ulanish havolasi ko'rinadi. Mahsulotlar bo'limida: rasm bilan ro'yxat, tekshirildi deb belgilash, saytdan yashirish. Zakazlar faqat ko'riladi (holatini o'zgartirish mumkin). "Havola nomi" (slug) avtomatik yaratiladi. Tarjima fayli: `locale/uz/LC_MESSAGES/django.po` (o'zgartirsangiz `.mo` ni qayta kompilyatsiya qiling).
