@@ -1,0 +1,37 @@
+{% extends "catalog/base.html" %}
+{% load static catalog_extras %}
+{% block title %}{% if q %}«{{ q }}»: qidiruv natijalari{% else %}Qidiruv{% endif %} | UstaAka{% endblock %}
+{% block ogtitle %}Qidiruv | UstaAka{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="page-head">
+    <h1>{% if q %}«{{ q }}»{% else %}Qidiruv{% endif %}</h1>
+    {% if q %}<p>{{ designs|length }} ta dizayn{% if shops %}, {{ shops|length }} ta usta{% endif %} topildi.</p>
+    {% else %}<p>Mahsulot nomi, material yoki usta nomini yozing.</p>{% endif %}
+  </div>
+  {% if shops %}
+  <section aria-labelledby="s-shops" style="margin-bottom:32px">
+    <h2 id="s-shops" style="font-size:1.7rem;margin-bottom:14px">Ustalar</h2>
+    {% for s in shops %}
+    <article class="shop-row">
+      <a class="avatar" href="{% url 'shop' s.slug %}" aria-hidden="true" tabindex="-1">{% if s.photo %}<img src="{{ s.photo.url }}" alt="">{% else %}{{ s.name|initials }}{% endif %}</a>
+      <div class="shop-main">
+        <h3><a href="{% url 'shop' s.slug %}">{{ s.name }}</a></h3>
+        <ul class="facts"><li>{{ s.region }}</li><li>Tajriba <b>{{ s.years_experience }} yil</b></li></ul>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="{% url 'shop' s.slug %}">Katalogini ko'rish</a>
+    </article>
+    {% endfor %}
+  </section>
+  {% endif %}
+  {% if designs %}
+  <div class="grid">{% for d in designs %}{% include "catalog/_design_card.html" %}{% endfor %}</div>
+  {% elif q %}
+  <div class="empty">
+    <h2>Hech narsa topilmadi</h2>
+    <p>Boshqacha yozib ko'ring (masalan: «darvoza») yoki bo'limni tanlang.</p>
+    <div class="chips">{% for c in categories %}<a class="chip" href="{% url 'category' c.slug %}">{{ c.name }}</a>{% endfor %}</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

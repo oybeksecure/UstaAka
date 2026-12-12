@@ -1,52 +1,89 @@
 {% extends "catalog/base.html" %}
-{% block title %}{{ design.title }} · UstaAka{% endblock %}
+{% load static catalog_extras %}
+{% block title %}{{ design.title }}: narx va ustalar | UstaAka{% endblock %}
+{% block description %}{{ design.short_description }}{% endblock %}
+{% block ogtitle %}{{ design.title }} | UstaAka{% endblock %}
+{% block ogimage %}{% if design.photo %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ design.photo.url }}">{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block bodyclass %}has-mcta{% endblock %}
 {% block content %}
-<div class="hero">
-  <div class="img">{% if design.photo %}<img src="{{ design.photo.url }}" alt="{{ design.title }}">{% else %}Rasm yo'q{% endif %}</div>
-  <div class="info">
-    <h1>{{ design.title }}</h1>
-    <p>{{ design.short_description }}</p>
-    {% if design.price_min %}<p class="price">Taxminiy narx: {{ design.price_min }}{% if design.price_max %} – {{ design.price_max }}{% endif %} so'm ({{ design.get_unit_display }})</p>
-    <p class="muted">Aniq narx o'lchamga qarab o'zgaradi: usta borib o'lchagach aytadi.</p>{% endif %}
-    {% if design.materials %}<p><b>Material:</b> {{ design.materials }}</p>{% endif %}
-    {% if design.paint_options %}<p><b>Rang-boyoq:</b> {{ design.paint_options }}</p>{% endif %}
-    {% if design.description %}<p>{{ design.description|linebreaksbr }}</p>{% endif %}
-    {% if creator %}<p class="muted">Mahsulotni qo'shgan usta: <a href="{% url 'shop' creator.slug %}"><b>{{ creator.name }}</b></a> ({{ creator.region }})</p>{% endif %}
-  </div>
-</div>
+<div class="wrap">
+  <nav class="crumbs" aria-label="Yo'l"><a href="{% url 'home' %}">Bosh sahifa</a><span aria-hidden="true">/</span><a href="{% url 'category' design.category.slug %}">{{ design.category.name }}</a></nav>
 
-<h2>Ustalar</h2>
-<div class="chips">
-  <a class="chip {% if not region_slug %}active{% endif %}" href="?">Barcha hududlar</a>
-  {% for r in regions %}<a class="chip {% if r.slug == region_slug %}active{% endif %}" href="?region={{ r.slug }}">{{ r.name }}</a>{% endfor %}
-</div>
+  <section class="pd">
+    <div class="pd-media">{% if design.photo %}<img src="{{ design.photo.url }}" alt="{{ design.title }}">{% else %}{% include "catalog/_art.html" with slug=design.category.slug %}{% endif %}</div>
+    <div class="pd-info">
+      <h1>{{ design.title }}</h1>
+      <p class="lead">{{ design.short_description }}</p>
+      {% if design.price_min %}
+      <p class="pd-price">{% price design.price_min design.price_max %}<small>{{ design.get_unit_display }}</small></p>
+      <p class="note">Aniq narx o'lchamga qarab o'zgaradi: usta borib o'lchagach aytadi.</p>
+      {% endif %}
+      {% if design.materials or design.paint_options %}
+      <dl class="specs">
+        {% if design.materials %}<dt>Material</dt><dd>{{ design.materials }}</dd>{% endif %}
+        {% if design.paint_options %}<dt>Rang-boyoq</dt><dd>{{ design.paint_options }}</dd>{% endif %}
+      </dl>
+      {% endif %}
+      {% if design.description %}<p class="desc">{{ design.description|linebreaksbr }}</p>{% endif %}
+      {% if creator %}<p class="by">Mahsulotni qo'shgan usta: <a href="{% url 'shop' creator.slug %}"><b>{{ creator.name }}</b></a>, {{ creator.region }}</p>{% endif %}
+      <a class="btn" href="#ustalar">Ustalarni ko'rish</a>
+    </div>
+  </section>
 
-{% for sd in shop_designs %}
-<div class="shop" id="shop-{{ sd.shop.id }}">
-  <h3><a href="{% url 'shop' sd.shop.slug %}">{{ sd.shop.name }}</a>
-    {% if sd.premium %}<span class="badge">Tavsiya etiladi</span>{% endif %}
-    {% if sd.shop.verified %}<span class="badge v">Tasdiqlangan</span>{% endif %}
-  </h3>
-  <div class="muted">{{ sd.shop.region }} · tajriba: {{ sd.shop.years_experience }} yil · {{ sd.shop.get_level_display }} · bajarilgan zakazlar: {{ sd.done }}</div>
-  {% if sd.price_from %}<div class="price">Narxi: {{ sd.price_from }}{% if sd.price_to %} – {{ sd.price_to }}{% endif %} so'm</div>{% endif %}
-  {% if sd.lead_days %}<div class="muted">Tayyor bo'lish: ~{{ sd.lead_days }} kun</div>{% endif %}
-  <details>
-    <summary>Zakaz berish</summary>
-    <form method="post" action="{% url 'lead_create' design.slug %}">
-      {% csrf_token %}
-      <input type="hidden" name="shop" value="{{ sd.shop.id }}">
-      <p><input name="client_name" placeholder="Ismingiz"></p>
-      <p><input name="client_phone" placeholder="Telefon: +998 ..." required inputmode="tel"></p>
-      <p><select name="region" required>
-        <option value="">Hududingiz</option>
-        {% for r in regions %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}
-      </select></p>
-      <p><textarea name="note" rows="2" placeholder="Izoh (o'lcham, istaklar)"></textarea></p>
-      <button type="submit">Yuborish</button>
-    </form>
-  </details>
+  <section class="section" id="ustalar" aria-labelledby="ust-h" style="scroll-margin-top:130px">
+    <div class="section-head"><h2 id="ust-h">Bu mahsulotni yasaydigan ustalar</h2></div>
+    <div class="chips" style="margin-bottom:20px" role="group" aria-label="Hudud bo'yicha saralash">
+      <a class="chip" href="?#ustalar"{% if not region_slug %} aria-current="true"{% endif %}>Barcha hududlar</a>
+      {% for r in regions %}<a class="chip" href="?region={{ r.slug }}#ustalar"{% if r.slug == region_slug %} aria-current="true"{% endif %}>{{ r.name }}</a>{% endfor %}
+    </div>
+
+    {% for sd in shop_designs %}
+    <article class="shop-row" id="shop-{{ sd.shop.id }}">
+      <a class="avatar" href="{% url 'shop' sd.shop.slug %}" aria-hidden="true" tabindex="-1">{% if sd.shop.photo %}<img src="{{ sd.shop.photo.url }}" alt="">{% else %}{{ sd.shop.name|initials }}{% endif %}</a>
+      <div class="shop-main">
+        <h3><a href="{% url 'shop' sd.shop.slug %}">{{ sd.shop.name }}</a>
+          <span class="badges">{% if sd.premium %}<span class="badge rec">Tavsiya etiladi</span>{% endif %}{% if sd.shop.verified %}<span class="badge ok">Tasdiqlangan</span>{% endif %}</span>
+        </h3>
+        <ul class="facts">
+          <li>{{ sd.shop.region }}</li>
+          <li>Tajriba <b>{{ sd.shop.years_experience }} yil</b></li>
+          <li>Daraja <b>{{ sd.shop.get_level_display }}</b></li>
+          <li>Bajarilgan <b>{{ sd.done }} ta</b></li>
+        </ul>
+      </div>
+      <div class="shop-buy">
+        <div>
+          {% if sd.price_from %}<div class="p">{% price sd.price_from sd.price_to %}</div>{% endif %}
+          {% if sd.lead_days %}<div class="d">Tayyor bo'lishi: ~{{ sd.lead_days }} kun</div>{% endif %}
+        </div>
+        <button type="button" class="btn" data-open="order-{{ sd.shop.id }}">Zakaz berish</button>
+      </div>
+
+      <dialog id="order-{{ sd.shop.id }}" aria-labelledby="order-h-{{ sd.shop.id }}">
+        <form class="dlg" method="post" action="{% url 'lead_create' design.slug %}">
+          {% csrf_token %}
+          <input type="hidden" name="shop" value="{{ sd.shop.id }}">
+          <h3 id="order-h-{{ sd.shop.id }}">{{ sd.shop.name }}ga zakaz</h3>
+          <p class="muted">{{ design.title }}. Usta raqamingizni oladi va o'zi bog'lanadi.</p>
+          <label class="field"><span>Telefon raqamingiz</span><input name="client_phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123 45 67" required></label>
+          <label class="field"><span>Ismingiz</span><input name="client_name" autocomplete="name"></label>
+          <label class="field"><span>Hududingiz</span><select name="region" required><option value="">Tanlang</option>{% for r in regions %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}</select></label>
+          <label class="field"><span>Izoh (o'lcham, istaklar)</span><textarea name="note"></textarea></label>
+          <div class="dlg-actions">
+            <button type="button" class="btn btn-ghost" data-close>Bekor qilish</button>
+            <button type="submit" class="btn">Zakazni yuborish</button>
+          </div>
+        </form>
+      </dialog>
+    </article>
+    {% empty %}
+    <div class="empty">
+      <h2>Bu hududda usta topilmadi</h2>
+      <p>{% if region_slug %}Boshqa hududni tanlang yoki barcha hududlarni ko'ring.{% else %}Bu mahsulotni hozircha hech bir usta yasamaydi. Boshqa dizaynni ko'ring.{% endif %}</p>
+      <div class="chips">{% if region_slug %}<a class="chip" href="?#ustalar">Barcha hududlar</a>{% endif %}<a class="chip" href="{% url 'category' design.category.slug %}">{{ design.category.name }} bo'limi</a></div>
+    </div>
+    {% endfor %}
+  </section>
 </div>
-{% empty %}
-<p>Bu dizayn bo'yicha hozircha ustalar yo'q{% if region_slug %} (tanlangan hududda){% endif %}.</p>
-{% endfor %}
+<div class="mcta"><a class="btn" href="#ustalar">Ustalarni ko'rish</a></div>
 {% endblock %}

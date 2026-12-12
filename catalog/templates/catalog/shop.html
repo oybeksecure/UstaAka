@@ -1,31 +1,46 @@
 {% extends "catalog/base.html" %}
-{% block title %}{{ shop.name }} · UstaAka{% endblock %}
+{% load static catalog_extras %}
+{% block title %}{{ shop.name }}: katalog | UstaAka{% endblock %}
+{% block description %}{{ shop.name }}, {{ shop.region }}. Ustaning mahsulotlari va narxlari.{% endblock %}
+{% block ogtitle %}{{ shop.name }} | UstaAka{% endblock %}
 {% block content %}
-<div class="hero">
-  <div class="img">{% if shop.photo %}<img src="{{ shop.photo.url }}" alt="{{ shop.name }}">{% else %}Rasm yo'q{% endif %}</div>
-  <div class="info">
-    <h1>{{ shop.name }}
-      {% if shop.is_premium %}<span class="badge">Tavsiya etiladi</span>{% endif %}
-      {% if shop.verified %}<span class="badge v">Tasdiqlangan</span>{% endif %}
-    </h1>
-    <p class="muted">{{ shop.region }} · tajriba: {{ shop.years_experience }} yil · {{ shop.get_level_display }} · bajarilgan zakazlar: {{ done }}</p>
-    {% if shop.about %}<p>{{ shop.about|linebreaksbr }}</p>{% endif %}
-    <p class="muted">Zakaz berish uchun quyidan mahsulotni tanlang: usta Telegram orqali javob beradi.</p>
-  </div>
-</div>
-
-<h2>Ustaning katalogi</h2>
-<div class="grid">
-  {% for it in items %}
-  <a class="card" href="{% url 'design' it.design.slug %}#shop-{{ shop.id }}">
-    <div class="img">{% if it.design.photo %}<img src="{{ it.design.photo.url }}" alt="{{ it.design.title }}">{% else %}Rasm yo'q{% endif %}</div>
-    <div class="body">
-      <h3>{{ it.design.title }}</h3>
-      <div class="muted">{{ it.design.category.name }}{% if it.lead_days %} · ~{{ it.lead_days }} kun{% endif %}</div>
-      {% if it.price_from %}<div class="price">{{ it.price_from }}{% if it.price_to %} – {{ it.price_to }}{% endif %} so'm</div>
-      {% elif it.design.price_min %}<div class="price">{{ it.design.price_min }}{% if it.design.price_max %} – {{ it.design.price_max }}{% endif %} so'm</div>{% endif %}
+<div class="wrap">
+  <nav class="crumbs" aria-label="Yo'l"><a href="{% url 'home' %}">Bosh sahifa</a><span aria-hidden="true">/</span>Ustalar</nav>
+  <section class="profile">
+    <div class="avatar" aria-hidden="true">{% if shop.photo %}<img src="{{ shop.photo.url }}" alt="">{% else %}{{ shop.name|initials }}{% endif %}</div>
+    <div>
+      <h1>{{ shop.name }}</h1>
+      <p class="muted" style="margin-top:8px">{{ shop.region }}
+        <span class="badges" style="margin-left:6px">{% if shop.is_premium %}<span class="badge rec">Tavsiya etiladi</span>{% endif %}{% if shop.verified %}<span class="badge ok">Tasdiqlangan</span>{% endif %}</span>
+      </p>
+      {% if shop.about %}<p class="about">{{ shop.about|linebreaksbr }}</p>{% endif %}
+      <dl class="stats">
+        <div><dt>Tajriba</dt><dd>{{ shop.years_experience }} yil</dd></div>
+        <div><dt>Daraja</dt><dd>{{ shop.get_level_display }}</dd></div>
+        <div><dt>Bajarilgan</dt><dd>{{ done }} ta</dd></div>
+      </dl>
     </div>
-  </a>
-  {% empty %}<p>Usta hali katalogini to'ldirmagan.</p>{% endfor %}
+  </section>
+
+  <section class="section" aria-labelledby="kat-h">
+    <div class="section-head"><h2 id="kat-h">Ustaning katalogi</h2><p class="note">Mahsulotni oching va «Zakaz berish» tugmasini bosing.</p></div>
+    <div class="grid">
+      {% for it in items %}
+      <a class="card" href="{% url 'design' it.design.slug %}#shop-{{ shop.id }}">
+        <div class="card-img">{% if it.design.photo %}<img src="{{ it.design.photo.url }}" alt="{{ it.design.title }}" loading="lazy">{% else %}{% include "catalog/_art.html" with slug=it.design.category.slug %}{% endif %}</div>
+        <div class="card-body">
+          <h3>{{ it.design.title }}</h3>
+          <p class="card-cat">{{ it.design.category.name }}</p>
+          <div class="card-foot">
+            <span class="card-price">{% if it.price_from %}{% price it.price_from it.price_to %}{% elif it.design.price_min %}{% price it.design.price_min it.design.price_max %}{% else %}Narx kelishiladi{% endif %}</span>
+            {% if it.lead_days %}<span class="card-shops none">~{{ it.lead_days }} kun</span>{% endif %}
+          </div>
+        </div>
+      </a>
+      {% empty %}
+      <div class="empty"><h2>Katalog hali bo'sh</h2><p>Usta mahsulotlarini tez orada qo'shadi.</p></div>
+      {% endfor %}
+    </div>
+  </section>
 </div>
 {% endblock %}

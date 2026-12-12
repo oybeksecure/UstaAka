@@ -1,8 +1,27 @@
 {% extends "catalog/base.html" %}
-{% block title %}{{ category.name }} · UstaAka{% endblock %}
+{% block title %}{{ category.name }}: dizaynlar va ustalar | UstaAka{% endblock %}
+{% block ogtitle %}{{ category.name }} | UstaAka{% endblock %}
 {% block content %}
-<h1>{{ category.name }}</h1>
-<div class="grid">
-  {% for d in designs %}{% include "catalog/_design_card.html" %}{% empty %}<p>Bu kategoriyada hozircha dizaynlar yo'q.</p>{% endfor %}
+<div class="wrap">
+  <nav class="crumbs" aria-label="Yo'l"><a href="{% url 'home' %}">Bosh sahifa</a><span aria-hidden="true">/</span>{{ category.name }}</nav>
+  <div class="page-head">
+    <h1>{{ category.name }}</h1>
+    <p>{{ designs|length }} ta dizayn. Birini oching va ustalarning narxini ko'ring.</p>
+  </div>
+  <div class="toolbar">
+    <span class="label">Saralash:</span>
+    <div class="chips">
+      {% for key, label in sorts %}<a class="chip" href="?sort={{ key }}"{% if key == sort %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+    </div>
+  </div>
+  <div class="grid">
+    {% for d in designs %}{% include "catalog/_design_card.html" %}{% empty %}
+    <div class="empty">
+      <h2>Bu bo'limda hozircha dizayn yo'q</h2>
+      <p>Boshqa bo'limni ko'ring. Ustalar yangi dizaynlarni har kuni qo'shib boradi.</p>
+      <div class="chips">{% for c in categories %}{% if c.pk != category.pk %}<a class="chip" href="{% url 'category' c.slug %}">{{ c.name }}</a>{% endif %}{% endfor %}</div>
+    </div>
+    {% endfor %}
+  </div>
 </div>
 {% endblock %}

@@ -1,0 +1,25 @@
+{# Rasm bo'lmaganda kategoriyaga mos chizma. Kirish: slug #}
+<svg viewBox="0 0 160 120" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+{% if "darvoza" in slug %}
+  <path d="M8 104h144"/><path d="M14 22v82M146 22v82"/>
+  <path d="M22 34h58v62H22zM80 34h58v62H80z"/>
+  <path d="M32 34v62M42 34v62M52 34v62M62 34v62M72 34v62M90 34v62M100 34v62M110 34v62M120 34v62M130 34v62" stroke-width="2"/>
+  <path d="M22 60h58M80 60h58" stroke-width="2"/>
+{% elif "eshik" in slug %}
+  <path d="M8 108h144"/><path d="M48 12h64v96H48z"/><path d="M58 24h44v34H58zM58 68h44v30H58z" stroke-width="2"/>
+  <circle cx="98" cy="62" r="3.5"/><path d="M48 30h-5M48 88h-5" />
+{% elif "naves" in slug %}
+  <path d="M8 108h144"/><path d="M12 50 34 28h92l22 22z"/><path d="M26 50v58M134 50v58"/>
+  <path d="M26 50 54 34 80 50 106 34 134 50" stroke-width="2"/>
+{% elif "panjara" in slug %}
+  <path d="M8 108h144"/><path d="M10 50h140M10 90h140" stroke-width="2.5"/>
+  <path d="M20 108V32M33 108V32M46 108V32M59 108V32M72 108V32M85 108V32M98 108V32M111 108V32M124 108V32M137 108V32" stroke-width="2.5"/>
+  <path d="M20 32l-3 6h6zM33 32l-3 6h6zM46 32l-3 6h6zM59 32l-3 6h6zM72 32l-3 6h6zM85 32l-3 6h6zM98 32l-3 6h6zM111 32l-3 6h6zM124 32l-3 6h6zM137 32l-3 6h6z" stroke-width="1.5"/>
+{% elif "perila" in slug %}
+  <path d="M8 108h144"/><path d="M10 38h140M10 98h140"/>
+  <path d="M26 38v60M50 38v60M74 38v60M98 38v60M122 38v60M146 38v60" stroke-width="2"/>
+  <circle cx="38" cy="68" r="7" stroke-width="2"/><circle cx="62" cy="68" r="7" stroke-width="2"/><circle cx="86" cy="68" r="7" stroke-width="2"/><circle cx="110" cy="68" r="7" stroke-width="2"/><circle cx="134" cy="68" r="7" stroke-width="2"/>
+{% else %}
+  <path d="M8 108h144"/><path d="M20 24h120v84H20z"/><path d="M40 24v84M60 24v84M80 24v84M100 24v84M120 24v84" stroke-width="2"/>
+{% endif %}
+</svg>

@@ -1,4 +1,4 @@
-from django.db.models import Case, Count, IntegerField, Q, Value, When
+from django.db.models import Case, Count, F, IntegerField, Q, Value, When
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -7,26 +7,89 @@ from .forms import LeadForm
 from .models import Banner, Category, Design, Lead, Region, Shop, ShopDesign
 from .notify import send_lead_to_shop
 
+SORTS = {
+    "new": ("Yangilari", ["-created_at"]),
+    "price_asc": ("Arzonroq", [F("price_min").asc(nulls_last=True), "-created_at"]),
+    "price_desc": ("Qimmatroq", [F("price_min").desc(nulls_last=True), "-created_at"]),
+}
+
+
+def published_designs():
+    """Nashr etilgan mahsulotlar + nechta usta yasashini ko'rsatuvchi son."""
+    return (
+        Design.objects.filter(is_published=True)
+        .select_related("category")
+        .annotate(
+            shop_count=Count(
+                "shopdesign",
+                filter=Q(shopdesign__is_active=True, shopdesign__shop__is_active=True),
+                distinct=True,
+            )
+        )
+    )
+
+
+def _norm(q):
+    for ch in ("\u02bb", "\u02bc", "\u2019", "\u2018", "`", "\u00b4"):
+        q = q.replace(ch, "'")
+    return q.strip()
+
 
 def home(request):
     return render(
         request,
         "catalog/home.html",
         {
-            "categories": Category.objects.all(),
+            "categories": Category.objects.annotate(
+                total=Count("designs", filter=Q(designs__is_published=True))
+            ),
             "banners": Banner.visible(),
-            "designs": Design.objects.filter(is_published=True).select_related("category")[:12],
+            "designs": published_designs()[:12],
+            "shop_total": Shop.objects.filter(is_active=True).count(),
         },
     )
 
 
 def category_detail(request, slug):
     category = get_object_or_404(Category, slug=slug)
-    designs = category.designs.filter(is_published=True)
+    sort = request.GET.get("sort", "new")
+    if sort not in SORTS:
+        sort = "new"
+    designs = published_designs().filter(category=category).order_by(*SORTS[sort][1])
     return render(
         request,
         "catalog/category.html",
-        {"category": category, "categories": Category.objects.all(), "designs": designs},
+        {
+            "category": category,
+            "designs": designs,
+            "sort": sort,
+            "sorts": [(k, v[0]) for k, v in SORTS.items()],
+        },
+    )
+
+
+def search(request):
+    q = _norm(request.GET.get("q", ""))
+    designs, shops = [], []
+    if q:
+        designs = (
+            published_designs()
+            .filter(
+                Q(title__icontains=q)
+                | Q(short_description__icontains=q)
+                | Q(description__icontains=q)
+                | Q(materials__icontains=q)
+                | Q(category__name__icontains=q)
+            )
+            .order_by("-created_at")[:48]
+        )
+        shops = (
+            Shop.objects.filter(is_active=True)
+            .filter(Q(name__icontains=q) | Q(region__name__icontains=q))
+            .select_related("region")[:12]
+        )
+    return render(
+        request, "catalog/search.html", {"q": q, "designs": designs, "shops": shops}
     )
 
 

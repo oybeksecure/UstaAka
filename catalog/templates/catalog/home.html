@@ -1,19 +1,65 @@
 {% extends "catalog/base.html" %}
+{% load static catalog_extras %}
+{% block bodyclass %}is-home{% endblock %}
+{% block ogtitle %}UstaAka: darvoza, eshik, naves ustalari{% endblock %}
 {% block head %}
 <script>try{var n=performance.getEntriesByType('navigation')[0],r=n&&n.type==='reload',i=document.referrer&&new URL(document.referrer).origin===location.origin;if(i&&!r)document.documentElement.classList.add('gate-off');}catch(e){}</script>
 {% endblock %}
 {% block content %}
 <div id="home-content">
-{% include "catalog/_slider.html" %}
-<h1>Darvoza, eshik, naves: dizaynni tanlang, usta topamiz</h1>
-<p class="muted">Katalogdan dizayn tanlang, hududingizdagi ustalarning narxini ko'ring va to'g'ridan-to'g'ri bog'laning.</p>
-<div class="chips">
-  {% for c in categories %}<a class="chip" href="{% url 'category' c.slug %}">{{ c.name }}</a>{% endfor %}
-</div>
-<h2>Yangi dizaynlar</h2>
-<div class="grid">
-  {% for d in designs %}{% include "catalog/_design_card.html" %}{% empty %}<p>Hozircha dizaynlar qo'shilmagan.</p>{% endfor %}
-</div>
+  <section class="hero">
+    <div class="rails" aria-hidden="true"><i></i></div>
+    <div class="wrap">
+      <h1>Darvoza, eshik, naves: dizaynni tanlang, usta topamiz</h1>
+      <p class="lead">Katalogdan tanlang, hududingizdagi ustalarning narxini solishtiring va to'g'ridan-to'g'ri zakaz bering.</p>
+      <form class="hero-search" role="search" action="{% url 'search' %}">
+        <input type="search" name="q" placeholder="Masalan: kovka darvoza" aria-label="Mahsulot yoki usta qidirish" autocomplete="off">
+        <button type="submit">Qidirish</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <ul class="tiles">
+      {% for c in categories %}
+      <li><a class="tile" href="{% url 'category' c.slug %}">
+        {% include "catalog/_art.html" with slug=c.slug %}
+        <b>{{ c.name }}</b>
+        <small>{{ c.total }} ta dizayn</small>
+      </a></li>
+      {% endfor %}
+    </ul>
+
+    {% if banners %}<div class="section" style="padding-bottom:0">{% include "catalog/_slider.html" %}</div>{% endif %}
+
+    <section class="section" id="yangi" aria-labelledby="new-h">
+      <div class="section-head"><h2 id="new-h">Yangi dizaynlar</h2></div>
+      <div class="grid">
+        {% for d in designs %}{% include "catalog/_design_card.html" %}{% empty %}
+        <div class="empty"><h2>Katalog to'ldirilmoqda</h2><p>Dizaynlar tez orada paydo bo'ladi. Qaytib kiring.</p></div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="how-h">
+      <div class="section-head"><h2 id="how-h">Zakaz uch qadamda</h2></div>
+      <ol class="steps">
+        <li><h3>Dizaynni tanlang</h3><p>Katalogdan yoqqan darvoza, eshik yoki navesni oching.</p></li>
+        <li><h3>Ustani tanlang</h3><p>Hududingizdagi ustalarning narxi, tajribasi va bajargan ishlarini solishtiring.</p></li>
+        <li><h3>Zakaz bering</h3><p>Telefon raqamingizni qoldiring. Usta o'lchab, aniq narxni o'zi aytadi.</p></li>
+      </ol>
+    </section>
+  </div>
+
+  <section class="join">
+    <div class="wrap">
+      <div>
+        <h2>Ustamisiz? Mijozlar sizni shu yerdan topadi</h2>
+        <p>Katalogingizni bir marta to'ldiring, zakazlar Telegramga keladi. Qabul qilish yoki rad etish bitta tugma.</p>
+      </div>
+      {% if bot_username %}<a class="btn" href="https://t.me/{{ bot_username }}">Telegramda qo'shilish</a>{% endif %}
+    </div>
+  </section>
 </div>
 {% include "catalog/_gate.html" %}
 {% endblock %}

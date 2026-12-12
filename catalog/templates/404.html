@@ -1,0 +1,9 @@
+{% extends "catalog/base.html" %}
+{% block title %}Sahifa topilmadi | UstaAka{% endblock %}
+{% block content %}
+<div class="wrap"><div class="msg">
+  <h1>Sahifa topilmadi</h1>
+  <p>Havola eskirgan yoki mahsulot katalogdan olib tashlangan bo'lishi mumkin.</p>
+  <div class="acts"><a class="btn" href="{% url 'home' %}">Bosh sahifaga o'tish</a>{% for c in categories|slice:":3" %}<a class="btn btn-ghost" href="{% url 'category' c.slug %}">{{ c.name }}</a>{% endfor %}</div>
+</div></div>
+{% endblock %}

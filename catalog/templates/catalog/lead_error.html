@@ -1,9 +1,14 @@
 {% extends "catalog/base.html" %}
+{% block title %}Zakaz yuborilmadi | UstaAka{% endblock %}
 {% block content %}
-<h1>Zakazni yuborib bo'lmadi</h1>
-{% if message %}<p>{{ message }}</p>{% endif %}
-{% for field, errors in form.errors.items %}
-<ul class="errorlist">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
-{% endfor %}
-<p><a href="{% url 'design' design.slug %}">← Orqaga qaytib, qayta urinib ko'ring</a></p>
+<div class="wrap"><div class="msg">
+  <div class="tick bad" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></div>
+  <h1>Zakaz yuborilmadi</h1>
+  {% if message %}<p>{{ message }}</p>{% endif %}
+  {% if form.errors %}
+  <p>Quyidagilarni to'g'rilab, qayta yuboring:</p>
+  <ul>{% for field in form %}{% for e in field.errors %}<li><b>{{ field.label|default:"Maydon" }}:</b> {{ e }}</li>{% endfor %}{% endfor %}{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% endif %}
+  <div class="acts"><a class="btn" href="{% url 'design' design.slug %}#ustalar">Qayta urinish</a></div>
+</div></div>
 {% endblock %}

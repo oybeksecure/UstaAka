@@ -1,8 +1,12 @@
+{% load catalog_extras %}
 <a class="card" href="{% url 'design' d.slug %}">
-  <div class="img">{% if d.photo %}<img src="{{ d.photo.url }}" alt="{{ d.title }}">{% else %}Rasm yo'q{% endif %}</div>
-  <div class="body">
+  <div class="card-img">{% if d.photo %}<img src="{{ d.photo.url }}" alt="{{ d.title }}" loading="lazy">{% else %}{% include "catalog/_art.html" with slug=d.category.slug %}{% endif %}</div>
+  <div class="card-body">
     <h3>{{ d.title }}</h3>
-    <div class="muted">{{ d.short_description }}</div>
-    {% if d.price_min %}<div class="price">{{ d.price_min|default:"" }}{% if d.price_max %} – {{ d.price_max }}{% endif %} so'm</div>{% endif %}
+    <p class="card-cat">{{ d.category.name }}</p>
+    <div class="card-foot">
+      <span class="card-price">{% if d.price_min %}{% price d.price_min %}{% else %}Narx kelishiladi{% endif %}</span>
+      {% if d.shop_count %}<span class="card-shops">{{ d.shop_count }} ta usta</span>{% endif %}
+    </div>
   </div>
 </a>

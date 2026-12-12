@@ -1,7 +1,14 @@
 {% extends "catalog/base.html" %}
+{% block title %}Zakaz yuborildi | UstaAka{% endblock %}
 {% block content %}
-<h1>Zakaz yuborildi</h1>
-<p><b>{{ lead.shop.name }}</b> ustasiga «{{ lead.design.title }}» bo'yicha murojaatingiz yuborildi. Usta tez orada siz bilan bog'lanadi.</p>
-<p>Kutmasdan o'zingiz bog'lanmoqchi bo'lsangiz: <b>{{ lead.shop.phone }}</b></p>
-<p><a href="{% url 'design' lead.design.slug %}">← Dizaynga qaytish</a></p>
+<div class="wrap"><div class="msg">
+  <div class="tick" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+  <h1>Zakaz yuborildi</h1>
+  <p><b>{{ lead.shop.name }}</b> ustasiga «{{ lead.design.title }}» bo'yicha zakazingiz yetib bordi. Usta tez orada siz bilan bog'lanadi.</p>
+  <p class="muted">Kutmasdan o'zingiz bog'lanmoqchi bo'lsangiz, ustaning raqami: <b>{{ lead.shop.phone }}</b></p>
+  <div class="acts">
+    <a class="btn" href="tel:{{ lead.shop.phone }}">Ustaga qo'ng'iroq qilish</a>
+    <a class="btn btn-ghost" href="{% url 'design' lead.design.slug %}">Mahsulotga qaytish</a>
+  </div>
+</div></div>
 {% endblock %}
