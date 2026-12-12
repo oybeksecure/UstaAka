@@ -10,6 +10,9 @@ CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").sp
 if DEBUG:
     # GitHub Codespaces brauzerga https orqali beradi, shuning uchun login/forma CSRF xatosi bermasligi kerak
     CSRF_TRUSTED_ORIGINS += ["https://*.app.github.dev"]
+    for _host in ("localhost", "127.0.0.1"):
+        for _port in (8000, 8001, 8080):
+            CSRF_TRUSTED_ORIGINS += [f"https://{_host}:{_port}", f"http://{_host}:{_port}"]
     USE_X_FORWARDED_HOST = True
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
