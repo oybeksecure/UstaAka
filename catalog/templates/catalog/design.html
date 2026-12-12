@@ -32,6 +32,7 @@
 
   <section class="section" id="ustalar" aria-labelledby="ust-h" style="scroll-margin-top:130px">
     <div class="section-head"><h2 id="ust-h">Bu mahsulotni yasaydigan ustalar</h2></div>
+    {% if custom %}<p class="by" style="margin-bottom:20px"><b>Sizning loyihangiz:</b> {{ custom }}.<br><span class="muted">Narx shu loyihaga eng o'xshash darvoza asosida taxminiy. Zakaz bersangiz, loyiha ustaga yuboriladi.</span></p>{% endif %}
     <div class="chips" style="margin-bottom:20px" role="group" aria-label="Hudud bo'yicha saralash">
       <a class="chip" href="?#ustalar"{% if not region_slug %} aria-current="true"{% endif %}>Barcha hududlar</a>
       {% for r in regions %}<a class="chip" href="?region={{ r.slug }}#ustalar"{% if r.slug == region_slug %} aria-current="true"{% endif %}>{{ r.name }}</a>{% endfor %}
@@ -72,7 +73,7 @@
           <label class="field"><span>Telefon raqamingiz</span><input name="client_phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123 45 67" required></label>
           <label class="field"><span>Ismingiz</span><input name="client_name" autocomplete="name"></label>
           <label class="field"><span>Hududingiz</span><select name="region" required><option value="">Tanlang</option>{% for r in regions %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}</select></label>
-          <label class="field"><span>Izoh (o'lcham, istaklar)</span><textarea name="note"></textarea></label>
+          <label class="field"><span>Izoh (o'lcham, istaklar)</span><textarea name="note">{% if custom %}Maxsus loyiha: {{ custom }}{% endif %}</textarea></label>
           <div class="dlg-actions">
             <button type="button" class="btn btn-ghost" data-close>Bekor qilish</button>
             <button type="submit" class="btn">Zakazni yuborish</button>

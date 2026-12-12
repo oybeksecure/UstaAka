@@ -28,6 +28,7 @@
     </form>
   </div>
   <nav class="wrap catnav" aria-label="Kategoriyalar">
+    <a class="build" href="{% url 'builder' %}"{% if request.path == '/konstruktor/' %} aria-current="page"{% endif %}>Darvoza yasash</a>
     {% for c in categories %}{% url 'category' c.slug as cu %}<a href="{{ cu }}"{% if request.path == cu %} aria-current="page"{% endif %}>{{ c.name }}</a>{% endfor %}
   </nav>
 </header>
@@ -43,6 +44,7 @@
     </div>
     <div>
       <ul>
+        <li><a href="{% url 'builder' %}">Darvoza yasash</a></li>
         {% for c in categories %}<li><a href="{% url 'category' c.slug %}">{{ c.name }}</a></li>{% endfor %}
         {% if bot_username %}<li><a href="https://t.me/{{ bot_username }}">Usta bo'lib qo'shilish</a></li>{% endif %}
       </ul>
@@ -50,5 +52,6 @@
   </div>
 </footer>
 <script src="{% static 'catalog/site.js' %}" defer></script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

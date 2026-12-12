@@ -3,6 +3,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from django.http import JsonResponse
+
+from . import builder
 from .forms import LeadForm
 from .models import Banner, Category, Design, Lead, Region, Shop, ShopDesign
 from .notify import send_lead_to_shop
@@ -66,6 +69,22 @@ def category_detail(request, slug):
             "sorts": [(k, v[0]) for k, v in SORTS.items()],
         },
     )
+
+
+def gate_builder(request):
+    import json
+
+    return render(
+        request,
+        "catalog/builder.html",
+        {"cfg_json": json.dumps(builder.config(), ensure_ascii=False)},
+    )
+
+
+def gate_builder_estimate(request):
+    gates = list(published_designs().filter(category__slug__icontains="darvoza"))
+    data = builder.estimate(request.GET, gates)
+    return JsonResponse(data)
 
 
 def search(request):
@@ -139,6 +158,7 @@ def design_detail(request, slug):
             "regions": Region.objects.all(),
             "region_slug": region_slug,
             "form": LeadForm(),
+            "custom": request.GET.get("custom", "").strip()[:400],
             "creator": design.created_by if design.created_by and design.created_by.is_active else None,
         },
     )

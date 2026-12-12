@@ -16,6 +16,7 @@
         <input type="search" name="q" placeholder="Masalan: kovka darvoza" aria-label="Mahsulot yoki usta qidirish" autocomplete="off">
         <button type="submit">Qidirish</button>
       </form>
+      <p class="hero-or">Yoki o'z darvozangizni loyihalang: <a class="link" href="{% url 'builder' %}">Darvoza yasash</a></p>
     </div>
   </section>
 
@@ -29,6 +30,17 @@
       </a></li>
       {% endfor %}
     </ul>
+
+    <section class="section" aria-labelledby="gb-h">
+      <div class="promo">
+        <div class="promo-art" data-gate-sample='{"shape":"ikki","top":"arka","frame":"orta","material":"list2","pattern":"gul","color":"qora","w":3.6,"h":2.1,"wicket":true}' aria-hidden="true"></div>
+        <div class="promo-text">
+          <h2 id="gb-h">Darvozani o'zingiz loyihalang</h2>
+          <p>Shakl, profil, lazer gul, material va rangni tanlang. Tasvir va taxminiy narx darrov chiqadi. Darvoza ustalar yasay oladigan qismlardan yig'iladi.</p>
+          <a class="btn" href="{% url 'builder' %}">Loyihalashni boshlash</a>
+        </div>
+      </div>
+    </section>
 
     {% if banners %}<div class="section" style="padding-bottom:0">{% include "catalog/_slider.html" %}</div>{% endif %}
 
@@ -63,3 +75,4 @@
 </div>
 {% include "catalog/_gate.html" %}
 {% endblock %}
+{% block scripts %}<script src="{% static 'catalog/gateart.js' %}"></script>{% endblock %}

@@ -63,3 +63,14 @@ python manage.py test
 
 ## Admin panel (`/admin/`)
 To'liq o'zbekcha va soddalashtirilgan. Bosh sahifada qisqa hisobot (yangi zakazlar, tekshirilishi kerak mahsulotlar, botga ulanmagan ustalar). Ustalar bo'limida: tasdiqlash, 30 kunlik premium berish, yashirish; ustaning kartasida botga ulanish havolasi ko'rinadi. Mahsulotlar bo'limida: rasm bilan ro'yxat, tekshirildi deb belgilash, saytdan yashirish. Zakazlar faqat ko'riladi (holatini o'zgartirish mumkin). "Havola nomi" (slug) avtomatik yaratiladi. Tarjima fayli: `locale/uz/LC_MESSAGES/django.po` (o'zgartirsangiz `.mo` ni qayta kompilyatsiya qiling).
+
+## Darvoza konstruktori (`/konstruktor/`)
+
+Mijoz 5 qadamda darvoza yig'adi: shakl, profil, material, lazer gul, rang va o'lcham. Tasvir brauzerda
+(`gateart.js`) faqat ustalar yasay oladigan qismlardan chiziladi. Narx `catalog/builder.py` da hisoblanadi:
+katalogdagi eng o'xshash darvoza topiladi (lazer naqshi va material bo'yicha), uning (ustalar) narxi
+maydonga ko'paytirilib, farqlar (material, naqsh, ramka, kalitka, arka, surma) bilan sozlanadi.
+
+O'xshash darvoza topilishi uchun admin panelda darvoza mahsulotlarida **"Darvoza konstruktori uchun"**
+bo'limidagi *lazer naqshi* va *material turi* belgilanadi. Belgisiz mahsulotlar o'xshashlikda qatnashmaydi.
+Mijozning loyihasi zakazning izohiga yoziladi.

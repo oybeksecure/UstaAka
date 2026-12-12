@@ -1,0 +1,35 @@
+{% extends "catalog/base.html" %}
+{% load static %}
+{% block title %}Darvozani o'zingiz loyihalang: narxini darrov biling | UstaAka{% endblock %}
+{% block description %}5 qadamda darvoza yig'ing: shakl, profil, lazer gul, material va rang. Tasvir va taxminiy narx darrov chiqadi, usta aynan shuni yasaydi.{% endblock %}
+{% block ogtitle %}Darvozani o'zingiz loyihalang | UstaAka{% endblock %}
+{% block bodyclass %}is-builder{% endblock %}
+{% block content %}
+<div class="wrap">
+  <nav class="crumbs" aria-label="Yo'l"><a href="{% url 'home' %}">Bosh sahifa</a><span aria-hidden="true">/</span>Darvoza konstruktori</nav>
+  <div class="page-head">
+    <h1>Darvozani o'zingiz loyihalang</h1>
+    <p>Beshta qadamda tanlang. Tasvir ustalar doim yasaydigan qismlardan yig'iladi, shuning uchun har qanday usta aynan shuni yasay oladi.</p>
+  </div>
+  <div class="gb" id="gb" data-estimate="{% url 'builder_estimate' %}">
+    <div class="gb-view">
+      <div class="gb-art" id="gb-preview" aria-live="polite"></div>
+      <div class="gb-result" id="gb-result" aria-live="polite"><p class="note">Narx hisoblanmoqda</p></div>
+    </div>
+    <div class="gb-panel">
+      <div class="gb-nav" id="gb-nav" role="group" aria-label="Qadamlar"></div>
+      <div class="gb-body" id="gb-body" role="group"></div>
+      <div class="gb-actions">
+        <button type="button" class="btn btn-ghost" id="gb-prev" hidden>Orqaga</button>
+        <button type="button" class="btn" id="gb-next">Keyingi qadam</button>
+      </div>
+    </div>
+  </div>
+  <noscript><p class="note">Konstruktor ishlashi uchun brauzerda JavaScript yoqilgan bo'lishi kerak.</p></noscript>
+</div>
+<script type="application/json" id="gb-cfg">{{ cfg_json|safe }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'catalog/gateart.js' %}"></script>
+<script src="{% static 'catalog/builder.js' %}"></script>
+{% endblock %}

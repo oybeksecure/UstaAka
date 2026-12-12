@@ -4,6 +4,8 @@ from django.db import models
 from django.utils import timezone
 from django.utils.text import slugify
 
+from . import builder
+
 
 def unique_slug(model, source, pk=None, max_len=150, fallback="element"):
     base = slugify(source)[:max_len] or fallback
@@ -80,6 +82,12 @@ class Design(AutoSlugMixin, models.Model):
         verbose_name="Qo'shgan usta",
     )
     needs_review = models.BooleanField("Tekshirilishi kerak", default=False)
+    build_pattern = models.CharField(
+        "Lazer naqshi (konstruktor uchun)", max_length=12, choices=builder.PATTERN_CHOICES, blank=True
+    )
+    build_material = models.CharField(
+        "Material turi (konstruktor uchun)", max_length=12, choices=builder.MATERIAL_CHOICES, blank=True
+    )
     created_at = models.DateTimeField("Qo'shilgan vaqti", auto_now_add=True)
 
     class Meta:

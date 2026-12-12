@@ -76,6 +76,10 @@ class DesignAdmin(SimpleRelatedMixin, admin.ModelAdmin):
     fieldsets = (
         ("Asosiy", {"fields": ("title", "category", "photo", "short_description", "description")}),
         ("Material va narx", {"fields": ("materials", "paint_options", "unit", ("price_min", "price_max"))}),
+        ("Darvoza konstruktori uchun", {
+            "fields": ("build_pattern", "build_material"),
+            "description": "Faqat darvozalar uchun. Mijoz konstruktorda darvoza yig'ganda narx shu belgilarga qarab o'xshash mahsulotdan olinadi.",
+        }),
         ("Holati", {"fields": ("is_published", "needs_review", "created_by", "created_at")}),
     )
 

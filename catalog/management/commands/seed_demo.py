@@ -22,6 +22,8 @@ class Command(BaseCommand):
         for title, cat, pmin, pmax in [
             ("Oddiy profil trubali darvoza", "Darvoza", 450000, 600000),
             ("Kovka naqshli darvoza", "Darvoza", 900000, 1400000),
+            ("Romb naqshli lazer darvoza", "Darvoza", 700000, 1000000),
+            ("To'lqin naqshli lazer darvoza", "Darvoza", 850000, 1200000),
             ("Temir kirish eshigi", "Eshik", 1500000, 2500000),
             ("Hovli uchun naves", "Naves", 350000, 550000),
         ]:
@@ -38,6 +40,15 @@ class Command(BaseCommand):
                     is_published=True,
                 ),
             )
+            tags = {
+                "Oddiy profil trubali darvoza": ("chiziq", "truba"),
+                "Kovka naqshli darvoza": ("gul", "list2"),
+                "Romb naqshli lazer darvoza": ("romb", "list2"),
+                "To'lqin naqshli lazer darvoza": ("toolqin", "list3"),
+            }.get(title)
+            if tags and not d.build_pattern:
+                d.build_pattern, d.build_material = tags
+                d.save(update_fields=["build_pattern", "build_material"])
             designs.append(d)
 
         for i, region in enumerate(["Toshkent", "Samarqand", "Farg'ona"], start=1):

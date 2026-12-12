@@ -319,3 +319,66 @@ class AdminPanelTests(BaseData):
 
     def test_leads_cannot_be_added_manually(self):
         self.assertEqual(self.client.get(reverse("admin:catalog_lead_add")).status_code, 403)
+
+
+class GateBuilderTests(TestCase):
+    def setUp(self):
+        from catalog import builder  # noqa: F401
+
+        self.cat = Category.objects.create(name="Darvoza", slug="darvoza")
+        self.region = Region.objects.create(name="Toshkent", slug="toshkent")
+        self.flower = Design.objects.create(
+            category=self.cat, title="Gul darvoza", slug="gul-darvoza", short_description="x",
+            is_published=True, price_min=1000000, price_max=1200000, build_pattern="gul", build_material="list2",
+        )
+        self.bars = Design.objects.create(
+            category=self.cat, title="Chiziqli darvoza", slug="chiziqli", short_description="x",
+            is_published=True, price_min=500000, price_max=600000, build_pattern="chiziq", build_material="truba",
+        )
+
+    def est(self, **q):
+        return self.client.get(reverse("builder_estimate"), q).json()
+
+    def test_page(self):
+        resp = self.client.get(reverse("builder"))
+        self.assertContains(resp, 'id="gb"')
+        self.assertContains(resp, "gateart.js")
+
+    def test_picks_most_similar_design(self):
+        d = self.est(pattern="gul", material="list2", w="3", h="2")
+        self.assertTrue(d["ok"])
+        self.assertEqual(d["match"]["title"], "Gul darvoza")
+        self.assertEqual(d["similarity"], 100)
+        self.assertTrue(d["order_url"].startswith("/dizayn/gul-darvoza/?custom="))
+        # 6 kv.m * 1 000 000 .. 1 200 000 (ramka orta, boshqa qo'shimcha yo'q)
+        self.assertEqual((d["low"], d["high"]), (6000000, 7200000))
+
+    def test_pipe_only_forces_bars_and_matches_bars_design(self):
+        d = self.est(pattern="gul", material="truba", w="3", h="2")
+        self.assertEqual(d["cfg"]["pattern"], "chiziq")
+        self.assertEqual(d["match"]["title"], "Chiziqli darvoza")
+
+    def test_bigger_and_extras_cost_more(self):
+        base = self.est(pattern="gul", material="list2", w="3", h="2")
+        big = self.est(pattern="gul", material="list2", w="4", h="2")
+        extra = self.est(pattern="gul", material="list2", w="3", h="2", wicket="1", top="arka")
+        self.assertGreater(big["low"], base["low"])
+        self.assertGreater(extra["low"], base["low"])
+
+    def test_bad_input_is_clamped(self):
+        d = self.est(shape="x", w="999", h="abc", pattern="zzz")
+        self.assertEqual(d["cfg"]["w"], 6.0)
+        self.assertEqual(d["cfg"]["h"], 2.0)
+        self.assertEqual(d["cfg"]["shape"], "ikki")
+
+    def test_no_priced_gates_gives_message(self):
+        Design.objects.all().delete()
+        d = self.est()
+        self.assertFalse(d["ok"])
+        self.assertIn("message", d)
+
+    def test_custom_spec_prefills_order_note(self):
+        shop = Shop.objects.create(name="U", phone="+998900000000", region=self.region)
+        ShopDesign.objects.create(shop=shop, design=self.flower, price_from=1000000)
+        resp = self.client.get(reverse("design", args=["gul-darvoza"]), {"custom": "Ikki qanotli, 3x2 m"})
+        self.assertContains(resp, "Maxsus loyiha: Ikki qanotli, 3x2 m")
