@@ -50,6 +50,10 @@
           <li>Daraja <b>{{ sd.shop.get_level_display }}</b></li>
           <li>Bajarilgan <b>{{ sd.done }} ta</b></li>
         </ul>
+        <div class="works">
+          {% for w in sd.other_works %}<a class="work" href="{% url 'design' w.design.slug %}#shop-{{ sd.shop.id }}" title="{{ w.design.title }}" aria-label="{{ w.design.title }}">{% if w.design.photo %}<img src="{{ w.design.photo.url }}" alt="" loading="lazy">{% else %}{% include "catalog/_art.html" with slug=w.design.category.slug %}{% endif %}</a>{% endfor %}
+          <a class="link" href="{% url 'shop' sd.shop.slug %}">{% if sd.other_count %}Yana {{ sd.other_count }} ta ishi bor, katalogni ko'rish{% else %}Ustaning profili{% endif %}</a>
+        </div>
       </div>
       <div class="shop-buy">
         <div>

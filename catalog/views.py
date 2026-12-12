@@ -112,6 +112,24 @@ def design_detail(request, slug):
     )
     if region_slug:
         shop_designs = shop_designs.filter(shop__region__slug=region_slug)
+    shop_designs = list(shop_designs)
+    # har bir ustaning boshqa ishlari (ko'pi bilan 3 ta) profilga olib borish uchun
+    others = {}
+    for it in (
+        ShopDesign.objects.filter(
+            shop_id__in=[sd.shop_id for sd in shop_designs],
+            is_active=True,
+            design__is_published=True,
+        )
+        .exclude(design=design)
+        .select_related("design", "design__category")
+        .order_by("-design__created_at")
+    ):
+        others.setdefault(it.shop_id, []).append(it)
+    for sd in shop_designs:
+        rest = others.get(sd.shop_id, [])
+        sd.other_works = rest[:3]
+        sd.other_count = len(rest)
     return render(
         request,
         "catalog/design.html",
